@@ -36,3 +36,9 @@ Account checks: 14 more API checks passed against a disposable database (wrong a
 Responsive review: all sections checked at 320, 360, 390, 768, 1024 and 1440px with no horizontal overflow; 320px (study block and break stack) and desktop reviewed. On wide screens the fields and details are capped at 560px so they stay readable. Helper text is 13px and fields show a visible keyboard focus ring.
 
 Not yet done: a physical iPhone check, and email-based recovery, verification and email changes (they need an email provider).
+
+## UI rule alignment — 29 November 2026
+
+The shared uppercase kicker now has an 11px base size, including the desktop Settings heading. Removed the older 340ms child-card fade and its stagger; Settings uses the existing shared 160ms sheet entrance (opacity .92 to 1, 4px movement) without hiding cards or animating them twice. Reduced motion continues to disable the entrance.
+
+Targeted verification: Chrome and WebKit development previews passed at 320, 390, 801 and 1440px in light and dark mode: kicker at least 11px, shared 160ms entrance with .92 initial opacity and 4px movement, no child-card animation, no horizontal overflow, reduced motion disabled the entrance, and no browser runtime errors. Phone/light and desktop/dark screenshots reviewed. This check did not change account data; physical iPhone verification remains.

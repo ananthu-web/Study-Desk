@@ -55,10 +55,7 @@
 
 /* ---------- Sheet ---------- */
 .desk-sheet { position: relative; background: var(--paper); }
-.desk-sheet > * { animation: desk-rise .34s cubic-bezier(.2, 0, 0, 1) both; }
-.desk-sheet > :nth-child(2) { animation-delay: .04s; }
-.desk-sheet > :nth-child(3) { animation-delay: .08s; }
-@keyframes desk-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* The sheet uses the shared 160ms arrival below; keep child cards visible without a second fade. */
 
 /* ---------- Stat rows ---------- */
 .desk-overview { background: var(--desk-surface); border-radius: 26px; padding: 16px 14px 14px; box-shadow: 0 4px 0 var(--lip), 0 16px 30px -22px rgba(0, 0, 0, .45); }

@@ -547,7 +547,7 @@ body:has(.auth-layout)::before, body:has(.auth-layout)::after { display: none; }
 .desk-main:focus { outline: none; }
 .desk-preview-label { padding: 8px 12px; margin-top: 0; margin-bottom: 20px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; }
 .desk-date-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.desk-kicker { font-size: 10px; letter-spacing: 1.6px; line-height: 1.5; font-weight: 500; color: var(--muted); margin: 0; }
+.desk-kicker { font-size: 11px; letter-spacing: 1.6px; line-height: 1.5; font-weight: 500; color: var(--muted); margin: 0; }
 .desk-date-row > .desk-kicker { font-size: 12px; letter-spacing: .3px; }
 .desk-view-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; background: var(--desk-soft); }
 .desk-view-switch button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; }
