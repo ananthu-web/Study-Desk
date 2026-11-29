@@ -37,7 +37,8 @@ function Folder({ colour, name, meta, tag, href, onClick }: { colour: string; na
 }
 
 export function DashboardHome({ name, base = "/dashboard", initialSample = false }: { name: string; base?: string; initialSample?: boolean }) {
-  const [sample, setSample] = useState(initialSample);
+  // Sample data only appears in the development design preview; real accounts never see it.
+  const sample = initialSample;
   const study = useFocus();
   const stored = useStoredSubjects(base === "/dashboard");
   const [date, setDate] = useState("Today");
@@ -80,7 +81,7 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
   return <>
     <div className="desk-hero">
       <StudyBook className="desk-hero-mark" size={210} />
-      <div className="desk-date-row"><p className="desk-kicker">{date}</p><div className="desk-view-switch" role="group" aria-label="Dashboard data view"><button aria-pressed={!sample} onClick={() => setSample(false)}>Your desk</button><button aria-pressed={sample} onClick={() => setSample(true)}>Sample desk</button></div></div>
+      <div className="desk-date-row"><p className="desk-kicker">{date}</p></div>
       <div className="desk-heading"><div><h1>A little focus, <em>{firstName}.</em></h1><p>{sample ? "Let’s make today count." : "Make room for what you want to learn today."}</p></div><span className="desk-chapter">YOUR DESK / 01</span></div>
       <section className={`desk-upnext${next ? ` has-subject subject-colour-${sampleLook[next.subject].colour}` : ""}`} aria-label={next ? "Up next" : "Start studying"}>
         {next ? <SubjectArt className="desk-upnext-art" name={next.subject} colour={sampleLook[next.subject].colour} /> : <BooksMug className="desk-upnext-art" />}

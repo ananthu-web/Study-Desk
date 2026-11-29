@@ -10,7 +10,7 @@ Purpose: make the next study action obvious, give subjects a home, and show a re
 
 ## Hierarchy
 
-Phone: compact capsule logo, theme and settings controls; date and greeting; Your desk/Sample desk selector; green focus/goal panel; subject shelf; today agenda; upcoming deadline. Keep body text readable, touch targets at least 44px, and bottom navigation above the iPhone safe area. Scroll the workspace internally; never cut off content to force a screen fit.
+Phone: compact capsule logo, theme and settings controls; date and greeting; (the Your desk/Sample desk selector was removed at handover, 29 November 2026); green focus/goal panel; subject shelf; today agenda; upcoming deadline. Keep body text readable, touch targets at least 44px, and bottom navigation above the iPhone safe area. Scroll the workspace internally; never cut off content to force a screen fit.
 
 Desktop: 224px sidebar, roomy editorial content column, horizontally composed study panel, three subject cards, agenda beside upcoming deadlines. Avoid repeated generic statistic cards. Extend light/dark tokens with reusable buttons, status chips, ruled rows, dialogs, and empty states.
 
@@ -89,3 +89,7 @@ On phones, focusing a text field, textarea, picker or editable area adds `is-typ
 ## Cross-page consistency audit
 
 All six authenticated pages (Home, Subjects, Focus, Planner, Calendar, Settings) were audited together on a 390px phone with seeded data in light and dark: every page shares the green hero with kicker and serif heading (34px), the rounded cream/charcoal sheet, paper cards, capsule controls and subject colours. No interactive control was under 44px and no form field under 16px. Corrections made: the Calendar's hard-coded gold became the shared `--deadline` (sand edge) token; clay text failed 4.5:1 in light mode, so text uses the new `--clay-text`; 9–10px labels (Planner and Calendar date kickers, Focus dial eyebrow, footer, summary note, month badge) were raised to the 11–12px floor. Contrast was verified from the real token pairs because automatic measurement is unreliable over tinted washes. A physical iPhone review is still outstanding.
+
+## Handover: sample switches removed
+
+On 29 November 2026 the Your desk / Sample desk selector on Home and the Your subjects / Sample subjects selector on Subjects were removed. `DashboardHome` takes its sample mode only from `initialSample` (used by the development-only `/preview/dashboard`), and `SubjectsSection` allows sample subjects only when `preview` is set, so a real account cannot reach sample content even through a `?subject=sample-…` link. Earlier sections above that describe the selectors are historical.

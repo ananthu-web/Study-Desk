@@ -99,8 +99,8 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - Preserve existing slow-load recovery and explicit retry/reload controls. Do not add automatic reload loops or reduce authenticated API checks to make navigation appear faster.
 - Include honest empty, populated, loading, offline, validation, failure, success and recovery states. Do not show false zero totals or claim a failed/offline action was saved.
 - Transient success notices generally use the accepted four-second duration. Errors remain understandable and actionable.
-- Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views **during development**. The user deferred removing them until client handover. Do not create a separate sample account or remove the switches without a new request. New real accounts still start empty; sample interactions must not alter real account data.
-- Home's Coming up shows real saved Calendar events on Your desk; the labelled sample exam appears only on the Sample desk. Do not present an illustrative exam or inactive control as a working saved feature.
+- The Your desk / Sample desk and Your subjects / Sample subjects switches were **removed on 29 November 2026** at the user's handover decision. Real accounts never show sample data and start empty. Sample fixtures remain only in the development-only design preview (`/preview/dashboard`, which returns not-found in production). Do not re-add the switches or create a sample account without a new request.
+- Home's Coming up shows real saved Calendar events on real accounts; the labelled sample exam appears only in the development design preview. Do not present an illustrative exam or inactive control as a working saved feature.
 
 ## Workflow and verification
 

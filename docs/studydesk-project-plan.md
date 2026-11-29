@@ -398,7 +398,7 @@ Judge the result by clarity, character, consistency, accessibility, reliability,
 
 ## 15. Next action
 
-Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` and can switch between their empty desk and an explicitly labelled sample desk. The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature is Stage 6: Calendar; Focus/timer/goals and Planner are implemented and ready for physical-device review. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
+Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` (the sample-desk switch was removed at handover on 29 November 2026). The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature is Stage 6: Calendar; Focus/timer/goals and Planner are implemented and ready for physical-device review. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
 
 Guest entry behaviour: new visitors, logged-out users, and users with expired or invalid sessions land on the welcome page (`/`), including when opening a protected dashboard URL. Successful logout returns to welcome. The installed app starts at `/`. Valid signed-in visitors are redirected from entry pages to `/dashboard`; explicit Sign in and Get started actions still open their respective forms.
 
@@ -461,7 +461,7 @@ Use the existing green edge to edge on welcome, login and signup, without the ou
 
 ### Sample views during development
 
-Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views during development and design review. Before client handover, remove the inline sample switches and fixture content from the delivered app, verify that new accounts start empty, and use a separate demo account only if the handover needs one. No separate sample account has been provisioned.
+**Handover update (29 November 2026):** the Your desk / Sample desk and Your subjects / Sample subjects switches were removed. Real accounts never show sample data and start empty (verified in a browser, including that a sample-subject link shows "not available"). Sample fixtures remain only in the development-only design preview, which returns not-found in production. No separate sample account has been provisioned; use a separate demo account only if the handover needs one.
 
 ### Required UI design reference
 

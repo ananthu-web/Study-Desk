@@ -16,7 +16,7 @@ Subjects → subject workspace → chapter folder → PDF or class link, with Qu
 
 ## Screens and interactions
 
-Shelf: header/action, own/sample switch, book-like cards, optional daily intention, Add/Edit form, empty/error/retry states. Subject form: name required 1–60 characters after trimming/collapsing whitespace; description up to 160; palette radio group; optional 15–480 whole minutes. Subject goal is separate from the dashboard's daily goal.
+Shelf: header/action, book-like cards (the own/sample switch was removed at handover on 29 November 2026; samples remain only in the development preview), optional daily intention, Add/Edit form, empty/error/retry states. Subject form: name required 1–60 characters after trimming/collapsing whitespace; description up to 160; palette radio group; optional 15–480 whole minutes. Subject goal is separate from the dashboard's daily goal.
 
 Workspace: subject identity, edit action, daily intention, Focus link (timer functionality belongs to Stage 4), Materials/Quick notes tabs. Materials has breadcrumbs, New folder, Upload PDF, Add link, capacity display, folder cards and resource rows. Rename/move uses a destination selector. Destructive dialogs explicitly describe recursive deletion. Native dialogs trap focus, support Escape and close controls, and keep their close button visible while long forms scroll. Pending destructive requests cannot be accidentally dismissed.
 
