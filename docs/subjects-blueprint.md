@@ -69,3 +69,5 @@ Performance: subject, tab and folder URL changes use the Next-integrated native 
 
 
 Focus integration: Open Focus includes the subject ID. Deleting a subject transactionally ends that subject's active timer; its recorded study history is retained privately with a name snapshot. New starts lock against deleting subjects. Existing folder/PDF/link/note cleanup semantics are unchanged.
+
+Planner integration: subject deletion removes the association from saved tasks in the same transaction while retaining their titles, notes, dates, estimates and completion. Subject-linked creates/edits lock against deletion. Tasks and recorded Focus history are retained; material cleanup semantics are unchanged.

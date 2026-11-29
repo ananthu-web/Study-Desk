@@ -1,0 +1,49 @@
+# Planner — full feature blueprint
+
+## Purpose
+
+Turn an intention into manageable work. A task is work to do, not a calendar event or a recorded study session. Keep the established green hero, warm paper sheet, floating navigation bubbles, restrained serif headings and readable sans-serif task text. The interface should feel like a personal agenda, with clear breathing room rather than a wall of boxed cards.
+
+## Screens and views
+
+Today is the default. Tomorrow prepares the next day. Week runs Monday through Sunday; Month follows the calendar month with a compact workload grid and dated agenda. Week and Month have previous/next/current period controls. Tasks in a date group share a heading. A separate overdue group shows all unfinished tasks before today, so old work does not disappear; an undated group keeps flexible intentions visible in every view. Completed tasks are tucked into a disclosure and can be reopened.
+
+Add a task from the header or empty state. The native modal traps focus, supports Escape and provides explicit Cancel/Close. Required title: 1–160 characters. Optional subject, date (1900–2199), estimated whole minutes (1–720) and up to 2,000 note characters. New tasks default to the view's first day; date can be cleared. Editing changes all details; move overdue work to today in one tap. Removing a task requires confirmation. Saved feedback lasts four seconds. Errors stay visible with retry, and editor contents survive failed submissions.
+
+The summary shows unfinished loaded tasks and their estimated minutes, including the overdue and undated groups. Unknown estimates do not invent time. Reads are paginated at 100; load more for the rest, with shown/partial labels when more remain. Month workload counts are also labelled as shown if incomplete. Empty/loading/offline/failure states preserve the shared hero and sheet. No horizontal overflow; 44px controls, 16px form input text, accessible names, readable contrast, both themes and reduced motion. Small screens and keyboards can scroll the modal.
+
+## Connections
+
+An unfinished subject-linked task has Open Focus. It opens the saved subject in Focus; starting the timer still needs an explicit tap and respects an already active session. Finishing a timer does not automatically complete tasks. Completing a task does not credit study time. Focus's saved timezone defines today; until available, use the device timezone. Due dates are date-only strings rather than UTC timestamps, so travel/DST does not move a planned date.
+
+Deleting a subject retains its tasks and removes the subject association within the deletion transaction. Keep completion, date, estimate and notes. Task deletion never deletes recorded study time. Home shows up to four of today’s saved tasks with completion controls and a link to the full Planner. Its range-only query avoids overdue/undated work crowding out today. Calendar events remain a separate later feature.
+
+## Storage and security
+
+`plans`: Mongo ID, authenticated owner, idempotency UUID, title, notes, optional subject ID, optional YYYY-MM-DD due date, optional minute estimate, completion flag/server timestamp, created/updated timestamps and version.
+
+GET `/api/plans?from=YYYY-MM-DD&to=YYYY-MM-DD&timezone=...&cursor=...` returns the selected range, unfinished overdue work and undated tasks. Ranges are limited to six weeks; response limit is 100 plus an opaque next ID cursor. `scope=range` excludes the additional overdue/undated groups for Home’s dated agenda. Every filter includes the database-verified user ID. A saved timezone takes precedence over the hint.
+
+POST `/api/plans` creates a task with a stable request UUID. Retries return its original record. PATCH `/api/plans/:id` changes allowed fields with the current version. DELETE uses that version and requires confirmation in the UI. Unknown fields, forged owners, invalid dates, durations and completion states are rejected. Trusted Origin required for mutations, JSON size bounded, responses no-store. Concurrent updates use version checks and transactions; stale edits fail with 409 and refresh instead of silently overwriting.
+
+Subject-linked creates/changes lock the owned subject against deletion. Subject deletion detaches tasks in the same transaction. Indexes cover owner/request UUID (unique), owner/date/completion, owner/subject and owner/ID pagination. No client timestamps or duration credits accepted.
+
+## Sync and resilience
+
+Load only on the Planner screen. Refresh on visibility, reconnection, relevant in-app events and other-tab broadcasts. Abort obsolete reads and prevent stale responses replacing newer results. Mutations are locked until settled, have bounded requests, refresh actual server state on failure, and never claim offline work was saved. Create retries reuse the form UUID. Preview uses fictional data and disables mutations without sending account API calls.
+
+## Acceptance and verification
+
+Verify account isolation, invalid input, idempotent creates, two-editor version conflicts, subject deletion races/detachment, rescheduling, completion/reopening, date-only and DST boundaries, and cursor pagination in an isolated local database. Verify mobile/desktop layouts in Chrome and WebKit, keyboard/modal controls, both themes, offline recovery, error retention, preview isolation and subject-to-Focus navigation. Local verification results are recorded below. Physical iPhone keyboard and installed-app behaviour remain device checks.
+
+## Verification — 29 November 2026
+
+Pure date tests passed leap-year validation, year/week/month transitions, Monday-based weeks, date arithmetic across DST and Kolkata midnight. Isolated API tests passed ownership/Origin checks, validation, idempotent starts, conflicting edits, completion/reopening, rescheduling, overdue/undated filtering, pagination, retained tasks on subject deletion and a concurrent subject-delete/create race. Task completion created no Focus time. Existing Focus clock/API and Subjects regression tests passed. Focus now emits its day key as YYYY-MM-DD to match the date-only Planner contract.
+
+Chrome and WebKit passed authenticated task creation/editing/completion/reopening/rescheduling/deletion, Today/Tomorrow/Week/Month controls, subject-linked Focus without auto-start, Home’s saved agenda, offline recovery, a lost create response without duplicates, stale-editor draft retention, and preview isolation. Layout/editor checks passed at 320×568, 390×844, 430×932, 768×1024 and 1440×900 without horizontal overflow. Reviewed phone light/dark screenshots and settled dark theme contrast. Fixed server/client locale hydration mismatch by resolving Planner’s local date display after mounting while keeping the shared hero/loading sheet visible.
+
+All test accounts/data were isolated locally and cleaned by their generated owner IDs; no Atlas student data or B2 objects were used. Physical iPhone keyboard/background behaviour remains a device review.
+
+Final production build and TypeScript passed. Targeted WebKit failure checks confirmed initial read errors show no false zero-task summary, retry restores the agenda, and the editor displays the precise server conflict while retaining the draft. Zero generated test users and zero plans remained in the isolated database after cleanup. The build still reports the existing Next.js security advisory; this feature does not resolve that dependency issue.
+
+Safari refinement: remove native select appearance and retain the platform picker with a styled capsule trigger. Targeted WebKit checks confirmed a 48px control, 999px radius and no native square rendering.

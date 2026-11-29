@@ -28,6 +28,7 @@ for (const [instant, zone, hours] of [
   const bounds = dayBounds(new Date(instant), zone);
   assert.equal((bounds.end - bounds.start) / 3600000, hours);
   assert.ok(bounds.start <= new Date(instant) && new Date(instant) < bounds.end);
+  assert.match(bounds.date, /^\d{4}-\d{2}-\d{2}$/);
 }
 const before = dayBounds(new Date("2026-11-25T18:20:00Z"), "Asia/Kolkata");
 const after = dayBounds(new Date("2026-11-25T18:40:00Z"), "Asia/Kolkata");

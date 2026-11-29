@@ -62,5 +62,6 @@ export function dayBounds(now: Date, timezone: string) {
     }
     return new Date(low);
   };
-  return { start: boundary(false), end: boundary(true), date: String(today) };
+  const date = String(today);
+  return { start: boundary(false), end: boundary(true), date: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}` };
 }

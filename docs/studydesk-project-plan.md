@@ -232,6 +232,8 @@ Today supports execution; Tomorrow supports preparation; Week supports workload 
 
 **Acceptance:** Students can plan, finish, reschedule, and understand remaining work.
 
+**Blueprint and implementation:** `docs/planner-blueprint.md`. Saved private tasks, four date views, overdue/undated groups, completion, rescheduling, version-safe edits, confirmed deletion, subject-linked Focus and Home’s dated agenda are implemented. Chrome/WebKit browser checks, date/API/concurrency tests and Focus/Subjects regressions passed; physical iPhone review remains.
+
 ## 10. Stage 6 — Calendar
 
 **Goal:** Understand dated commitments and prepare for them.
@@ -390,7 +392,7 @@ Judge the result by clarity, character, consistency, accessibility, reliability,
 
 ## 15. Next action
 
-Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` and can switch between their empty desk and an explicitly labelled sample desk. The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature blueprint is Stage 5: Planner; Focus/timer/goals are implemented and ready for physical-device review. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
+Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` and can switch between their empty desk and an explicitly labelled sample desk. The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature is Stage 6: Calendar; Focus/timer/goals and Planner are implemented and ready for physical-device review. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
 
 Guest entry behaviour: new visitors, logged-out users, and users with expired or invalid sessions land on the welcome page (`/`), including when opening a protected dashboard URL. Successful logout returns to welcome. The installed app starts at `/`. Valid signed-in visitors are redirected from entry pages to `/dashboard`; explicit Sign in and Get started actions still open their respective forms.
 

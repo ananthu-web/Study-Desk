@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+const compiled = ts.transpileModule(readFileSync(new URL("../components/planner/dates.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { validDay, addDays, dateInZone, viewRange, moveAnchor } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+assert.equal(validDay("2026-02-29"),false); assert.equal(validDay("2028-02-29"),true); assert.equal(validDay("2026-04-31"),false); assert.equal(validDay("2026-1-01"),false);
+assert.deepEqual(viewRange("tomorrow","2026-12-31"),{from:"2027-01-01",to:"2027-01-01"});
+assert.deepEqual(viewRange("week","2026-11-29"),{from:"2026-11-23",to:"2026-11-29"});
+assert.deepEqual(viewRange("week","2026-11-30"),{from:"2026-11-30",to:"2026-12-06"});
+assert.deepEqual(viewRange("month","2028-02-20"),{from:"2028-02-01",to:"2028-02-29"});
+assert.equal(moveAnchor("month","2026-01-31",1),"2026-02-01"); assert.equal(moveAnchor("month","2026-12-31",1),"2027-01-01");
+assert.equal(addDays("2026-03-08",1),"2026-03-09"); assert.equal(addDays("2026-11-01",1),"2026-11-02");
+assert.equal(dateInZone(new Date("2026-11-29T18:29:00Z"),"Asia/Kolkata"),"2026-11-29");
+assert.equal(dateInZone(new Date("2026-11-29T18:31:00Z"),"Asia/Kolkata"),"2026-11-30");
+assert.equal(dateInZone(new Date("2026-03-08T06:59:00Z"),"America/New_York"),"2026-03-08");
+assert.equal(dateInZone(new Date("2026-03-08T07:01:00Z"),"America/New_York"),"2026-03-08");
+console.log("Passed: date validation, leap years, day/week/month boundaries, DST-stable dates and Kolkata midnight.");

@@ -13,7 +13,9 @@
     "prebuild": "node scripts/sync-pdf-worker.mjs",
     "test:materials": "node --env-file=.env.local scripts/test-materials.mjs",
     "test:focus:clock": "node scripts/test-focus-clock.mjs",
-    "test:focus": "node scripts/test-focus.mjs"
+    "test:focus": "node scripts/test-focus.mjs",
+    "test:planner:dates": "node scripts/test-planner-dates.mjs",
+    "test:planner": "node scripts/test-planner.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1161.0",
