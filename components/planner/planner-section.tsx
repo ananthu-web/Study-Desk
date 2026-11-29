@@ -9,6 +9,7 @@ import { exampleSubjects } from "@/components/subjects/subject-data";
 import { addDays, dateInZone, dayLabel, moveAnchor, validDay, viewRange, type PlannerView } from "./dates";
 import type { PlanTask, TaskInput } from "./types";
 import { usePlans } from "./use-plans";
+import { TaskCompletionToast, useTaskCelebration } from "./task-completion-toast";
 import "./planner.css";
 const views: { id: PlannerView; label: string }[] = [{ id: "today", label: "Today" }, { id: "tomorrow", label: "Tomorrow" }, { id: "week", label: "Week" }, { id: "month", label: "Month" }];
 const minutesLabel = (minutes: number) => minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}` : `${minutes} min`;
@@ -26,6 +27,7 @@ export function PlannerSection({ base = "/dashboard", preview = false }: { base?
   return <PlannerWorkspace base={base} preview={preview} />;
 }
 function PlannerWorkspace({ base, preview }: { base: string; preview: boolean }) {
+  const taskCelebration = useTaskCelebration();
   const focus = useFocus(), timezone = focus.data?.settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const today = focus.data?.today.date || dateInZone(new Date(), timezone);
   const [view, setView] = useState<PlannerView>("today"), [anchor, setAnchor] = useState(today), [editor, setEditor] = useState<Editor | null>(null), [notice, setNotice] = useState(""), [formError, setFormError] = useState("");
@@ -41,7 +43,13 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(timer); }, [notice]);
   const open = (task: PlanTask | null) => { setFormError(""); setEditor({ kind: "form", task, requestId: crypto.randomUUID() }); };
   const close = () => { if (plans.busy) return; setEditor(null); setFormError(""); };
-  async function complete(task: PlanTask) { if (await plans.complete(task)) setNotice(task.completed ? "Task reopened." : "A little progress, saved."); }
+  async function complete(task: PlanTask) {
+    taskCelebration.dismiss(); setNotice("");
+    if (await plans.complete(task)) {
+      if (task.completed) setNotice("Task reopened.");
+      else taskCelebration.celebrate(task.title);
+    }
+  }
   function card(task: PlanTask, late = false) {
     const subject = subjects.find(subject => subject.id === task.subjectId);
     return <li className={`plan-task${subject ? ` subject-colour-${subject.colour}` : ""}${late ? " is-overdue" : ""}${task.completed ? " is-complete" : ""}`} key={task.id}>
@@ -73,6 +81,7 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
         <p className="plan-footnote">Dates follow {timezone}. Estimates help you plan; only Focus records study time.</p>
       </>}
     </div>
+    <TaskCompletionToast celebration={taskCelebration.celebration} onDismiss={taskCelebration.dismiss} />
     <dialog ref={dialog} className="desk-dialog plan-dialog" aria-labelledby="plan-dialog-title" onCancel={event => { if (plans.busy) event.preventDefault(); else close(); }} onClose={() => { setEditor(null); setFormError(""); requestAnimationFrame(() => addButton.current?.focus({ preventScroll: true })); }}>
       <button className="desk-dialog-close desk-icon-button" aria-label="Close task editor" disabled={plans.busy} onClick={close}><X size={18} /></button>
       {editor?.kind === "form" ? <><p className="desk-kicker">MAKE ROOM FOR WHAT MATTERS</p><h2 id="plan-dialog-title">{editor.task ? "A little change of plan." : "One small intention."}</h2><TaskForm key={editor.requestId} task={editor.task} date={range.from} today={today} subjects={subjects} pending={plans.busy} error={formError ? plans.error || formError : ""} onSubmit={async body => { setFormError(""); if (await plans.save(editor.task, body, editor.requestId)) { setEditor(null); setNotice(editor.task ? "Your changes are saved." : "Your task is saved."); } else setFormError("Couldn’t save this task. Check the planner message and retry. If it changed elsewhere, close this editor and reopen it."); }} onDelete={editor.task ? () => { setFormError(""); setEditor({ kind: "delete", task: editor.task! }); } : undefined} onCancel={close} /></> : editor?.kind === "delete" ? <><p className="desk-kicker">JUST CHECKING</p><h2 id="plan-dialog-title">Remove this task?</h2><p>{editor.task.title}</p><p>Its saved plan will be removed. Your recorded Focus time stays.</p>{formError && <p className="field-error" role="alert">{plans.error || formError}</p>}<div className="plan-form-actions"><button className="desk-outline-button" disabled={plans.busy} onClick={close}>Keep task</button><button className="plan-danger" disabled={plans.busy} onClick={async () => { if (await plans.remove(editor.task)) { setEditor(null); setNotice("Task removed."); } else setFormError("Couldn’t remove this task. Close, refresh and try again."); }}><Trash2 size={16} />{plans.busy ? "Removing…" : "Remove task"}</button></div></> : null}

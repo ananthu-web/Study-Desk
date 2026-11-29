@@ -1,0 +1,19 @@
+.task-completion-region { position: fixed; z-index: 30; right: 24px; bottom: 24px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.task-completion-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px 10px 16px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--desk-surface); color: var(--ink); box-shadow: 0 4px 0 var(--lip); pointer-events: auto; animation: task-completion-enter 160ms ease-out both; }
+.task-completion-mark { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 18px; background: var(--desk-sage); color: var(--accent); }
+.task-completion-copy { flex: 1; min-width: 0; }
+.task-completion-heading { margin: 0 0 6px; font: 400 23px/1.2 var(--serif); letter-spacing: -.4px; overflow-wrap: anywhere; }
+.task-completion-copy strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45; font-weight: 600; }
+.task-completion-message { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.task-completion-card > button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; margin: -6px -2px 0 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.task-completion-card > button:hover { background: var(--desk-soft); }
+@keyframes task-completion-enter { from { opacity: .92; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 800px) {
+  .task-completion-region { right: max(16px, env(safe-area-inset-right)); left: max(16px, env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: auto; }
+}
+@media (max-width: 360px) {
+  .task-completion-card { gap: 8px; padding-left: 12px; }
+  .task-completion-mark { width: 40px; height: 40px; border-radius: 15px; }
+  .task-completion-heading { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .task-completion-card { animation: none; } }

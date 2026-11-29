@@ -14,7 +14,7 @@ The summary shows unfinished loaded tasks and their estimated minutes, including
 
 ## Connections
 
-An unfinished subject-linked task has Open Focus. It opens the saved subject in Focus; starting the timer still needs an explicit tap and respects an already active session. Finishing a timer does not automatically complete tasks. Completing a task does not credit study time. Focus's saved timezone defines today; until available, use the device timezone. Due dates are date-only strings rather than UTC timestamps, so travel/DST does not move a planned date.
+Current implementation: an unfinished subject-linked task has Open Focus. It opens only the saved subject in Focus, using Settings’ timer length rather than the task estimate; starting still needs an explicit tap and respects an already active session. Finishing a timer does not automatically complete tasks. Completing a task does not credit study time. Focus's saved timezone defines today; until available, use the device timezone. Due dates are date-only strings rather than UTC timestamps, so travel/DST does not move a planned date.
 
 Deleting a subject retains its tasks and removes the subject association within the deletion transaction. Keep completion, date, estimate and notes. Task deletion never deletes recorded study time. Home shows up to four of today’s saved tasks with completion controls and a link to the full Planner. Its range-only query avoids overdue/undated work crowding out today. Calendar events remain a separate later feature.
 
@@ -57,3 +57,18 @@ Agenda rows use subject-colour washes and a slim subject edge. Keep titles and n
 The task editor keeps its capsule inputs/native pickers, groups date and estimate on a soft surface, and offers clearly named Today/Tomorrow/No date shortcuts with selected feedback. At 320px the date/estimate fields stack for readable date values. Save is the clear primary action, with separate Cancel and confirmed deletion. Existing persistence, versions, retries, dates, ownership and Focus integration remain in place.
 
 Visual-refinement verification: production build and TypeScript passed. Chrome and WebKit passed the revised task completion summary, Today/Tomorrow/No date choices, persisted create/edit/reschedule/complete/reopen/delete, view controls, subject-linked Focus, Home agenda, offline recovery, lost-create-response retry, stale-draft retention and preview isolation. Long subject names and form access passed at 320/390/430/768/801/1024/1440px without horizontal overflow. Reviewed phone light/dark, task-row and Safari editor screenshots; checked settled header alignment after resizing. Targeted WebKit checks passed empty/all-completed summaries and initial-load failure without misleading counts. Sample views remain; no sample account was created. Local disposable accounts/plans were removed, leaving zero review records. No production data or B2 objects were used. The existing Next.js dependency advisory remains; physical iPhone keyboard/PWA review is still separate.
+
+
+## Encouraging completion feedback — 29 November 2026
+
+After a real completion PATCH succeeds, Planner and Home show the shared congratulations toast: “Congratulations!”, the completed task name, and “Task complete—one more step forward.” It dismisses after four seconds, restarts for another successful completion and has a 44px close button. It uses the existing paper/charcoal/sage tokens, a 160ms mostly-visible entrance, polite live status and reduced-motion support. On phones it sits above the floating navigation; it never moves focus or credits study time. Reopening retains ordinary feedback; failed/offline mutations and development preview actions never celebrate. Other save/delete notices remain unchanged.
+
+Completion-feedback verification: Chrome and WebKit passed real completion persistence, four-second auto-dismissal and reset on a new completion, manual dismissal, reopening without celebration, failed-save/offline/preview exclusions, and Home integration. Toast placement and long names passed at 320/390/430/768/1440px in both themes, with a 44px dismiss control and no navigation overlap or focus theft. Reduced motion disabled its entrance. Reviewed the light phone screenshot. No study sessions were credited. Tests used disposable local accounts and automatic test-service cleanup; no Atlas records were changed. Physical iPhone behaviour remains a device check.
+
+
+## Planned task-to-timer integration
+
+The subject shortcut above is the current implementation, not a full task timer. The next planned extension is [Planner tasks connected to Focus](task-focus-integration-plan.md): task identity, Task time/Pomodoro choice, server-derived partial progress, durable pause/recovery and an explicit saved-completion choice. It is documented, not implemented or verified yet.
+
+
+Planner card shade — 29 November 2026: applied the shared `0 4px 0 var(--lip)` bottom edge to task cards, matching the existing app cards. It follows light/dark theme tokens and preserves the subject tint, coloured edge, spacing and all task/timer behaviour.

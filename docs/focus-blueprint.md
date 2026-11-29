@@ -84,3 +84,8 @@ Label the control “Keep screen on”. Detect secure-context Wake Lock support 
 Wake-control verification: TypeScript and production build passed. Chrome and WebKit browser stubs verified missing API and insecure-context disabled states, 320px explanation wrapping, successful requests, released-state feedback, visibility reacquisition, duplicate-request prevention, rejected requests with unchecked UI/retry, cancellation of pending requests and release after component unmount. These validate application behaviour; they do not prove physical iPhone power-management behaviour. No account data or timer records were modified. The existing Next.js dependency advisory remains.
 
 Screen-awake helper alignment: centre the checkbox/label row and its explanation within one width-capped group. The helper text is centred without a checkbox indent, as clarified by the user. Preserve the 44px label target and centred wrapping for unsupported/released/error messages.
+
+
+## Planned task-linked sessions
+
+See [Planner tasks connected to Focus](task-focus-integration-plan.md). Current Focus sessions are subject-only and use saved Settings lengths. Planned task sessions will carry task identity, derive a task-time option from its estimated remainder, retain normal Pomodoro as an option, aggregate the same study intervals for task/subject/day, recover through interruptions and offer explicit task completion. This extension is not implemented; existing timer guarantees above remain current.

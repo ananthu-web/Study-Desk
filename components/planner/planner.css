@@ -36,7 +36,7 @@
 .plan-group-heading h2 { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.2; letter-spacing: -.5px; margin: 0; }
 .plan-group-heading > span { color: var(--muted); font-size: 12px; text-align: right; }
 .plan-group ul, .plan-completed ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.plan-task { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 8px; padding: 14px 12px 12px 8px; border: 1px solid var(--line); border-left: 3px solid var(--subject-edge, var(--line)); border-radius: 20px; background: color-mix(in srgb, var(--subject-tone, var(--desk-soft)) 42%, var(--desk-surface)); }
+.plan-task { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 8px; padding: 14px 12px 12px 8px; border: 1px solid var(--line); border-left: 3px solid var(--subject-edge, var(--line)); border-radius: 20px; background: color-mix(in srgb, var(--subject-tone, var(--desk-soft)) 42%, var(--desk-surface)); box-shadow: 0 4px 0 var(--lip); }
 .plan-task.is-overdue { border-left-color: var(--clay); }
 .plan-check { width: 44px; height: 44px; display: grid; place-items: center; color: var(--accent); background: transparent; border: 0; border-radius: 50%; position: relative; }
 .plan-check::before { content: ""; position: absolute; inset: 9px; background: var(--desk-surface); border: 1px solid var(--subject-edge, var(--accent)); border-radius: 50%; }
