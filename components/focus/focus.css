@@ -38,6 +38,8 @@
 .focus-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
 .focus-awake { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; font-size: 12px; margin-top: 14px; color: var(--muted); }
 .focus-awake input { width: 18px; height: 18px; accent-color: var(--accent); }
+.focus-awake input:disabled { cursor: not-allowed; }
+.focus-awake-note { max-width: 300px; margin: 0 auto; text-wrap: pretty; }
 .focus-hint { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 0; }
 .focus-notice { padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .focus-notice p { margin: 0 0 12px; }

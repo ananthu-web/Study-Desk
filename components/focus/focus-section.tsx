@@ -7,6 +7,7 @@ import { StudyBook } from "@/components/study-book";
 import { PageHero } from "@/components/dashboard/page-hero";
 import { exampleSubjects } from "@/components/subjects/subject-data";
 import { useFocus } from "./focus-provider";
+import { useScreenAwake } from "./use-screen-awake";
 import "./focus.css";
 
 export function timeLabel(seconds: number) {
@@ -18,7 +19,8 @@ function clock(milliseconds: number) { const seconds = Math.max(0, Math.ceil(mil
 export function FocusSection({ base = "/dashboard" }: { base?: string }) {
   const { data, receivedAt, loading, error, busy, preview, refresh, command, saveGoal } = useFocus();
   const query = useSearchParams(), initial = query.get("subject");
-  const [selected, setSelected] = useState(""), [tick, setTick] = useState(Date.now()), [immersive, setImmersive] = useState(false), [goal, setGoal] = useState("120"), [goalError, setGoalError] = useState(""), [awake, setAwake] = useState(false), [wakeError, setWakeError] = useState("");
+  const screenAwake = useScreenAwake();
+  const [selected, setSelected] = useState(""), [tick, setTick] = useState(Date.now()), [immersive, setImmersive] = useState(false), [goal, setGoal] = useState("120"), [goalError, setGoalError] = useState("");
   const subjects = preview ? exampleSubjects : data?.subjects || [], active = data?.active;
   const timerRef = useRef<HTMLElement>(null), appliedInitial = useRef<string | null>(null);
   useEffect(() => { if (data?.settings.goalMinutes) setGoal(String(data.settings.goalMinutes)); }, [data?.settings.goalMinutes]);
@@ -35,16 +37,6 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
     document.addEventListener("keydown", escape);
     return () => { if (app) delete app.dataset.focusMode; document.removeEventListener("keydown", escape); };
   }, [immersive]);
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null, stopped = false;
-    const acquire = async () => {
-      if (!awake || document.visibilityState !== "visible" || !("wakeLock" in navigator)) return;
-      try { const acquired = await navigator.wakeLock.request("screen"); if (stopped) await acquired.release(); else lock = acquired; }
-      catch { if (!stopped) setWakeError("Screen awake isn’t available here. Your timer still keeps time."); }
-    };
-    void acquire(); document.addEventListener("visibilitychange", acquire);
-    return () => { stopped = true; document.removeEventListener("visibilitychange", acquire); void lock?.release().catch(() => undefined); };
-  }, [awake]);
   const running = active?.status === "running", paused = active?.status === "paused", ready = active?.status === "ready", onBreak = active?.phase === "break";
   const serverNow = data ? data.serverNow + Math.max(0, tick - receivedAt) : tick;
   const remaining = running && active?.endsAt ? Math.max(0, active.endsAt - serverNow) : active?.remainingMs ?? 45 * 60000;
@@ -87,7 +79,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
         </div>
         {!subjects.length && !loading && !preview && <Link className="desk-text-action" href={base + "/subjects"}>Add your first subject</Link>}
         <div className="focus-footer"><span>45 min study · 10 min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>
-        <label className="focus-awake"><input type="checkbox" checked={awake} onChange={e => { setAwake(e.target.checked); setWakeError(""); }} />Keep screen awake when supported</label>{wakeError && <p className="focus-hint">{wakeError}</p>}
+        <label className="focus-awake"><input type="checkbox" checked={screenAwake.requested} disabled={screenAwake.supported !== true} aria-describedby="screen-awake-status" onChange={event => screenAwake.change(event.target.checked)} />Keep screen on</label><p id="screen-awake-status" className="focus-hint focus-awake-note" role="status" aria-live="polite">{screenAwake.message}</p>
       </section>
       <section className="focus-secondary focus-summary" aria-labelledby="focus-progress">
         <div className="desk-section-heading"><div><p className="desk-kicker">SMALL STEPS, SAVED</p><h2 id="focus-progress">Your day, so far.</h2></div><span className="focus-today-label">Today</span></div>

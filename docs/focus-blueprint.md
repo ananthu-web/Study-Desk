@@ -15,7 +15,7 @@ Default cycle: 45 minutes study, then 10 minutes break. One active session per a
 - Show current phase, a timestamp-derived countdown, subject and recent saved sessions.
 - Show today's total, overall goal and per-subject actual versus goal. Default overall goal is 120 minutes; save 15–720 whole minutes. Per-subject goals stay in the subject editor.
 - Focus Mode hides navigation and secondary content, keeps essential controls and an explicit exit, and supports Escape. It is an app layout mode rather than a promise of native iPhone fullscreen.
-- Optional Keep screen awake requests a browser wake lock when supported. Failure does not affect timekeeping. No audible background alarms or push notifications are claimed.
+- Optional Keep screen on requests a browser wake lock when supported. Failure does not affect timekeeping. No audible background alarms or push notifications are claimed.
 
 ## Accurate time and interruptions
 
@@ -76,3 +76,9 @@ Your day, so far uses the same sage stat surface and percentage-ring tokens as H
 Secondary-section verification: production build/TypeScript passed. Chrome and WebKit passed empty/populated states, percentage/goal comparison, subject colours, long names at 320/360/390/430/768/801/1024/1440px without overflow, keyboard disclosure operation, real saved goal changes, failed-save draft retention and direct retry, both themes and Focus Mode hiding/restoring the sections. Reviewed phone summary/history screenshots. Example sessions and accounts were created only in an isolated local test DB, then removed; zero test users/sessions remained. No production student data was used. Build still reports the existing Next.js dependency advisory.
 
 Goal-editor affordance: label the expandable control “Edit daily goal” with a pencil icon, soft sage capsule surface, visible border and 48px minimum height. Keep the saved goal on the right and rotate the chevron when open. Retain native disclosure keyboard behaviour and the existing goal field/save flow.
+
+## Screen-awake availability
+
+Label the control “Keep screen on”. Detect secure-context Wake Lock support after mounting; disable it while checking and when unavailable, with an explicit explanation below. Keep the native checkbox and 44px label target. Show requesting, active and released states without promising that an unchecked/failed request keeps the phone awake. Rejection unchecks the request and shows a retry message. Release on uncheck/navigation, release requests that resolve after cancellation, avoid duplicate pending/active requests, and reacquire on visibility when still requested. No simulated wake lock, hidden video, polling loop or change to recorded timer time. System power/browser settings can still deny or release an available API, per [MDN’s Screen Wake Lock documentation](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API). Physical iPhone behaviour remains a separate device check.
+
+Wake-control verification: TypeScript and production build passed. Chrome and WebKit browser stubs verified missing API and insecure-context disabled states, 320px explanation wrapping, successful requests, released-state feedback, visibility reacquisition, duplicate-request prevention, rejected requests with unchecked UI/retry, cancellation of pending requests and release after component unmount. These validate application behaviour; they do not prove physical iPhone power-management behaviour. No account data or timer records were modified. The existing Next.js dependency advisory remains.
