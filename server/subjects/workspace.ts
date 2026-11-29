@@ -195,6 +195,8 @@ export async function removeSubjectTree(userId: string, subjectId: string) {
     await endSubjectFocus(db, session, userId, subjectId);
     const { detachSubjectPlans } = await import("@/server/plans/service");
     await detachSubjectPlans(db, session, userId, subjectId);
+    const { detachSubjectEvents } = await import("@/server/calendar/service");
+    await detachSubjectEvents(db, session, userId, subjectId);
     return db.collection<ResourceRecord>("resources").find({ userId, subjectId }, { session }).toArray();
   }, true);
   await purge(userId, subjectId, resources);

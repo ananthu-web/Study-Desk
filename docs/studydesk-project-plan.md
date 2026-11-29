@@ -248,6 +248,8 @@ Define how tasks and events appear together without duplicating records. A task 
 
 **Acceptance:** Event dates and details remain consistent across views with correct timezone handling.
 
+**Blueprint and implementation:** `docs/calendar-blueprint.md`. Saved private events (exam, deadline, other) with date, optional time and optional subject; month grid with a day agenda; tasks due shown as a read-only reminder; version-safe edits, confirmed removal, subject deletion keeps events. Verified against a disposable database and in Chrome at phone width. Remaining: Home's upcoming-events strip, desktop/320px review and a physical iPhone check.
+
 ## 11. Stage 7 — Settings
 
 **Goal:** Personalise the workspace without unnecessary complexity.

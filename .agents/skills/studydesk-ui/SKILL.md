@@ -64,6 +64,18 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - **Centre both the Keep screen on row and its helper text** (including “Applies while this page is visible”) in a width-capped group. Do not indent or left-align the explanation under the checkbox text; the user explicitly corrected that interpretation.
 - Timer bookkeeping remains server-authoritative. Visual changes must not change credited study time, pause/break exclusion or background recovery. Do not imply the phone is guaranteed to remain awake or that background alarms exist.
 
+## Planner page decisions
+
+- Retain the readable agenda composition and Today/Tomorrow/Week/Month views. Use a contained paper summary with sage remaining-work panel, estimated time and a task-completion ring matching Home. Label partial counts and include overdue/undated scope honestly; completion never credits study time.
+- Task rows use a soft subject-colour wash and slim colour edge. Keep explicit Edit/Open Focus actions below the copy for long titles. Overdue styling is gentle and text-labelled; completed work is quieter and expandable.
+- The Add/Edit form keeps capsule fields and native pickers, with a soft date/estimate group and clear Today/Tomorrow/No date choices. Stack paired fields on very narrow phones when needed to keep dates readable. Preserve saving, failed drafts, retries, version conflicts and confirmed deletion.
+
+## Calendar page decisions
+
+- Events are dated commitments and stay separate from Planner tasks; tasks due on a day appear only as a read-only reminder with a link to Planner.
+- Use the Home-aligned paper month card with sage/sand/clay summary chips, a month grid with small coloured dots (clay exam, gold deadline, green other, outlined task due) and the selected day's events below with the matching colour wash and edge.
+- Add/Edit reuses Planner's dialog and capsule form: Exam/Deadline/Other, optional subject and time, Today/Tomorrow/All day shortcuts, confirmed removal. Keep failed drafts, conflicts and retries.
+
 ## Artwork and motion
 
 - Preserve the original desk illustration: purposeful object arrivals, directional lamp light, steady illumination after switch-on, subtle leaf sway and coffee steam. Page turns must respect lamp timing and object layering. Pause ambient entry motion while forms are focused and show a usable static scene for reduced motion.
@@ -78,7 +90,7 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - Include honest empty, populated, loading, offline, validation, failure, success and recovery states. Do not show false zero totals or claim a failed/offline action was saved.
 - Transient success notices generally use the accepted four-second duration. Errors remain understandable and actionable.
 - Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views **during development**. The user deferred removing them until client handover. Do not create a separate sample account or remove the switches without a new request. New real accounts still start empty; sample interactions must not alter real account data.
-- Calendar is still a future feature. Do not present an illustrative exam or inactive control as a working saved feature.
+- Calendar saves real events, but Home's agenda does not show them yet. Do not present an illustrative exam or inactive control on Home as a working saved feature.
 
 ## Workflow and verification
 
@@ -95,5 +107,5 @@ Paths below are relative to this skill directory:
 - [Project plan](../../../docs/studydesk-project-plan.md): feature order and handover decisions.
 - [Entry screens](../../../docs/login-frontend-blueprint.md): welcome/auth artwork, layout and forms.
 - [Dashboard](../../../docs/dashboard-frontend-blueprint.md): shared shell, navigation, loading and performance.
-- [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md): section-specific behaviour and accepted refinements.
+- [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md), [Calendar](../../../docs/calendar-blueprint.md): section-specific behaviour and accepted refinements.
 - [Global tokens](../../../app/globals.css), [dashboard styling](../../../components/dashboard/dashboard-polish.css), [Focus styling](../../../components/focus/focus.css), [shared book mark](../../../components/study-book.tsx): inspect current implementation before extending it.
