@@ -36,11 +36,11 @@
 .focus-secondary-actions .desk-text-action { min-height: 44px; font-size: 12px; }
 .focus-card button:disabled, .focus-goal-form button:disabled { opacity: .55; cursor: default; }
 .focus-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
-.focus-awake-control { width: 100%; max-width: 300px; margin: 14px auto 0; text-align: left; }
-.focus-awake { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 12px; margin: 0; color: var(--muted); }
+.focus-awake-control { width: 100%; max-width: 300px; margin: 14px auto 0; text-align: center; }
+.focus-awake { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; font-size: 12px; margin: 0; color: var(--muted); }
 .focus-awake input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; accent-color: var(--accent); }
 .focus-awake input:disabled { cursor: not-allowed; }
-.focus-awake-control .focus-awake-note { margin: 0 0 0 27px; text-wrap: pretty; }
+.focus-awake-control .focus-awake-note { margin: 0; text-wrap: pretty; }
 .focus-hint { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 0; }
 .focus-notice { padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .focus-notice p { margin: 0 0 12px; }
