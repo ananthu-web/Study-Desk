@@ -81,3 +81,7 @@ Loading-design verification: production build/TypeScript passed with the existin
 Focus integration supersedes the earlier timer/goal preview boundary: live Home now reads the shared authenticated Focus state, shows actual saved study minutes, saves the daily goal and links back to the active timer. Sample desk remains temporary and does not alter these records. One provider in the authenticated shell synchronises the timer without ticking or rerendering the whole shell every second; only the Focus display uses a visible one-second tick. Planner/Calendar remain placeholders. See [Focus blueprint](focus-blueprint.md).
 
 Planner integration supersedes its earlier placeholder boundary: Home now reads today’s saved tasks, shows up to four with completion/reopening controls, and links to the complete Planner. The range-only read prevents undated/overdue tasks crowding out the dated agenda. Sample desk stays temporary. Calendar is the remaining section placeholder. See [Planner blueprint](planner-blueprint.md).
+
+## Keyboard and the floating navigation
+
+On phones, focusing a text field, textarea, picker or editable area adds `is-typing` to the app shell and the floating navigation bubbles fade and slide away (about 160ms, none for reduced motion). Leaving the field, or moving to a button or checkbox, brings them back. This was added after a real iPhone showed the bubbles covering the Save and Cancel buttons of the Settings name form while the keyboard was open. Browser-verified with simulated focus; the physical iPhone result still needs confirming.

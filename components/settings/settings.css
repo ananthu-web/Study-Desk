@@ -8,7 +8,7 @@
 .set-form label { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
 .set-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .set-pair label { margin-top: 0; }
-.set-help { font-size: 12px !important; line-height: 1.7; margin: 8px 0 0; }
+.set-help { font-size: 13px !important; line-height: 1.7; margin: 8px 0 0; }
 .set-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0; background: transparent; border: 0; color: var(--accent); font-size: 13px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
 .set-actions .desk-primary { min-height: 48px; justify-content: center; gap: 10px; }
@@ -19,7 +19,7 @@
 /* Account card */
 .set-details { display: grid; gap: 12px; margin: 0 0 16px; }
 .set-details > div { display: grid; gap: 2px; }
-.set-details dt { font-size: 12px; color: var(--muted); }
+.set-details dt { font-size: 13px; color: var(--muted); }
 .set-details dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .set-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .set-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--desk-surface); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; }
@@ -31,3 +31,9 @@
 .set-check input { width: 20px; height: 20px; accent-color: var(--accent); }
 .set-help.is-met { color: var(--accent); }
 .set-account-actions + .plan-feedback, .set-panel + .plan-feedback { margin-top: 4px; }
+
+/* Visible keyboard focus on fields in Settings. */
+.set-form select:focus-visible, .set-panel input:focus-visible, .set-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Keep fields readable on wide screens rather than stretching across the card. */
+.set-form, .set-details { max-width: 560px; }

@@ -36,6 +36,21 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
     hiddenRef.current = hidden;
     setTopbarHidden(hidden);
   }, []);
+  // While a text field or picker is focused the on-screen keyboard is open; tuck the floating
+  // navigation away so it never covers the form's Save and Cancel buttons.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const entry = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+      return target instanceof HTMLInputElement && !["button", "checkbox", "radio", "submit", "reset", "range", "color", "file", "image"].includes(target.type);
+    };
+    const enter = (event: FocusEvent) => { if (entry(event.target)) setTyping(true); };
+    const leave = (event: FocusEvent) => { if (!entry(event.relatedTarget)) setTyping(false); };
+    const reset = () => setTyping(false);
+    document.addEventListener("focusin", enter); document.addEventListener("focusout", leave); window.addEventListener("pagehide", reset);
+    return () => { document.removeEventListener("focusin", enter); document.removeEventListener("focusout", leave); window.removeEventListener("pagehide", reset); };
+  }, []);
   // Move the header on its own layer; never resize the scroller during a gesture.
   useEffect(() => {
     const main = mainRef.current, bar = topbarRef.current;
@@ -83,7 +98,7 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
     const active = pathname === base + path;
     return <Link key={path} href={base + path} className={`desk-nav-link${active ? " is-active" : ""}${mobile && path === "/focus" ? " is-fab" : ""}`} aria-current={active ? "page" : undefined}><Icon size={21} aria-hidden="true" /><span>{label}</span><NavigationPending /></Link>;
   });
-  return <FocusProvider userId={userId} preview={preview}><div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
+  return <FocusProvider userId={userId} preview={preview}><div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}${typing ? " is-typing" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
     <a href="#desk-main" className="skip-link">Skip to your desk</a>
     <aside className="desk-sidebar">
       <Link href={base} className="desk-brand"><StudyBook size={29} /><span>study<span className="brand-light">desk</span><span className="brand-dot">.</span></span></Link>

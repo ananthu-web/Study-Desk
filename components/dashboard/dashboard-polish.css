@@ -438,4 +438,11 @@
 .desk-app .desk-upcoming-dot.is-exam { background: var(--clay); }
 .desk-app .desk-upcoming-dot.is-deadline { background: #c79a3e; }
 .desk-app .desk-upcoming-title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
-.desk-app .desk-upcoming-when { flex-shrink: 0; color: var(--muted); font-size: 12px; }
+.desk-app .desk-upcoming-when { flex-shrink: 0; color: var(--muted); font-size: 13px; }
+
+/* Phones: the floating navigation steps aside while the keyboard is open. */
+@media (max-width: 800px) {
+  .desk-app .desk-bottom-nav { transition: opacity .16s ease-out, transform .16s ease-out, visibility 0s; }
+  .desk-app.is-typing .desk-bottom-nav { opacity: 0; visibility: hidden; transform: translateY(20px); pointer-events: none; transition: opacity .16s ease-out, transform .16s ease-out, visibility 0s .16s; }
+}
+@media (prefers-reduced-motion: reduce) { .desk-app .desk-bottom-nav, .desk-app.is-typing .desk-bottom-nav { transition: none; } }

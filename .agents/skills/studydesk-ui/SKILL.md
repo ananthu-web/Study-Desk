@@ -49,6 +49,7 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 
 - Design for phones first, including 320px widths, long subject names, keyboard-open forms and iPhone safe areas. Adapt desktop composition rather than stretching phone fields indefinitely.
 - Keep Home, Subjects, Planner and Calendar in independent floating navigation bubbles, with a raised Focus circle. Their parent stays transparent; do not restore a shared rectangular navbar surface. Keep labels, active states, touch targets and bottom content clearance.
+- While a text field, textarea or picker is focused on a phone (the on-screen keyboard is open), the floating navigation slides away so it never covers Save/Cancel; it returns when focus leaves the field. Buttons and checkboxes do not trigger this. Verified in a browser; confirmed by the user's real iPhone screenshot of the problem.
 - Keep the logo capsule and theme toggle comfortably sized. Preserve their accepted treatment on desktop too.
 - The mobile header moves with a transform over a stable scroll area. Do not resize the viewport during scrolling or introduce header/content gaps. Status/notch colours must follow the currently visible surface through light/dark mode, navigation, loading and Focus Mode.
 - Welcome/auth should fit the dynamic viewport when content fits. Adapt spacing and illustration size while retaining accepted text. Allow internal scrolling for small heights, zoom, keyboards and validation rather than clipping fields or shrinking text beyond readability.

@@ -248,7 +248,7 @@ Define how tasks and events appear together without duplicating records. A task 
 
 **Acceptance:** Event dates and details remain consistent across views with correct timezone handling.
 
-**Blueprint and implementation:** `docs/calendar-blueprint.md`. Saved private events (exam, deadline, other) with date, optional time and optional subject; month grid with a day agenda; tasks due shown as a read-only reminder; version-safe edits, confirmed removal, subject deletion keeps events. Verified against a disposable database and in Chrome at phone width. Home's Coming up shows the next saved events. Remaining: desktop/320px review and a physical iPhone check.
+**Blueprint and implementation:** `docs/calendar-blueprint.md`. Saved private events (exam, deadline, other) with date, optional time and optional subject; month grid with a day agenda; tasks due shown as a read-only reminder; version-safe edits, confirmed removal, subject deletion keeps events. Verified against a disposable database and in Chrome at phone width. Home's Coming up shows the next saved events. Reviewed at 320–1440px. Remaining: a physical iPhone check.
 
 ## 11. Stage 7 — Settings
 
@@ -263,7 +263,7 @@ Theme switching starts in Stage 2; Settings provides its permanent home.
 
 **Acceptance:** Preferences persist and affect relevant features consistently.
 
-**Blueprint and implementation:** `docs/settings-blueprint.md`. Appearance, study block and break lengths, daily goal and timezone are saved to the account and used by Focus and Home; the account card shows name and email, and lets the student change their name and password (other devices can be signed out) and sign out. Verified against a disposable database and in Chrome at phone width. Remaining: email-based password recovery and verification (needs an email provider), desktop/320px review and a physical iPhone check.
+**Blueprint and implementation:** `docs/settings-blueprint.md`. Appearance, study block and break lengths, daily goal and timezone are saved to the account and used by Focus and Home; the account card shows name and email, and lets the student change their name and password (other devices can be signed out) and sign out. Verified against a disposable database and in Chrome at phone width. Reviewed at 320–1440px. Remaining: email-based password recovery and verification (needs an email provider) and a physical iPhone check.
 
 ## 12. Stage 8 — Integration, polish, and launch
 

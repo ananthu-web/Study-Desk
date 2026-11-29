@@ -33,4 +33,6 @@ Type-check passed. Against a disposable database, 17 API checks passed: defaults
 
 Account checks: 14 more API checks passed against a disposable database (wrong and too-short passwords rejected, password changed, this device kept, other device signed out, old password dead and new one working, name trimmed and saved, empty and 101-character names rejected, email change refused, signed-out refused). In Chrome at 390px a name change and a password change completed from the page and the shown name updated.
 
-Not yet done: desktop and 320px review, a physical iPhone check, and email-based recovery, verification and email changes (they need an email provider).
+Responsive review: all sections checked at 320, 360, 390, 768, 1024 and 1440px with no horizontal overflow; 320px (study block and break stack) and desktop reviewed. On wide screens the fields and details are capped at 560px so they stay readable. Helper text is 13px and fields show a visible keyboard focus ring.
+
+Not yet done: a physical iPhone check, and email-based recovery, verification and email changes (they need an email provider).

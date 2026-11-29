@@ -27,4 +27,6 @@ Type-check passed. Against a disposable local MongoDB: 24 API checks passed (cre
 
 On Your desk, Home's "Coming up" reads `scope=upcoming`: the next event as the main block (type, title, subject, countdown, date and time, subject art) and up to two later events as quiet rows. It refreshes when events change. Loading, error and empty states are honest; the Sample desk keeps its labelled example. Checked in Chrome at 390px with seeded events on a disposable database, which was then removed.
 
-Not yet done: physical iPhone review and desktop and 320px review.
+Responsive review: every section (Home, Subjects, Focus, Planner, Calendar, Settings) loaded at 320, 360, 390, 768, 1024 and 1440px with a very long name, long subject and event titles and seeded data, with no horizontal overflow; 320px and desktop screenshots reviewed. Helper text is 12–13px and form fields show a visible keyboard focus ring.
+
+Not yet done: a physical iPhone review.
