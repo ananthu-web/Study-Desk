@@ -191,6 +191,8 @@ export async function resourceFile(userId: string, subjectId: string, resourceId
 export async function removeSubjectTree(userId: string, subjectId: string) {
   const resources = await locked(userId, subjectId, async (db, session) => {
     await db.collection("subjects").updateOne({ _id: id(subjectId), userId }, { $set: { deleting: true } }, { session });
+    const { endSubjectFocus } = await import("@/server/focus/service");
+    await endSubjectFocus(db, session, userId, subjectId);
     return db.collection<ResourceRecord>("resources").find({ userId, subjectId }, { session }).toArray();
   }, true);
   await purge(userId, subjectId, resources);

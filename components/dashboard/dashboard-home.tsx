@@ -7,6 +7,7 @@ import { useStoredSubjects } from "@/components/subjects/use-stored-subjects";
 import { goalLabel } from "@/components/subjects/subject-data";
 import { StudyBook } from "@/components/study-book";
 import { BooksMug } from "./books-mug";
+import { useFocus } from "@/components/focus/focus-provider";
 import { SubjectArt } from "@/components/subjects/subject-art";
 
 const subjects = [
@@ -33,21 +34,24 @@ function Folder({ colour, name, meta, tag, href, onClick }: { colour: string; na
 
 export function DashboardHome({ name, base = "/dashboard", initialSample = false }: { name: string; base?: string; initialSample?: boolean }) {
   const [sample, setSample] = useState(initialSample);
+  const study = useFocus();
   const stored = useStoredSubjects(base === "/dashboard");
   const [date, setDate] = useState("Today");
   const [today, setToday] = useState<Date | null>(null);
-  const [goal, setGoal] = useState(120);
+  const [sampleGoal, setSampleGoal] = useState(120);
+  const goal = sample || base !== "/dashboard" ? sampleGoal : study.data?.settings.goalMinutes ?? 120;
   const [goalDraft, setGoalDraft] = useState("120");
   const [plans, setPlans] = useState(initialPlans);
   const [dialog, setDialog] = useState<"goal" | number | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
-  useEffect(() => { setToday(new Date()); setDate(new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date())); }, []);
+  useEffect(() => { setToday(new Date()); setDate(new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date())); }, [study.data?.today.date]);
   useEffect(() => {
     if (dialog !== null && modal.current && !modal.current.open) modal.current.showModal();
     else if (dialog === null && modal.current?.open) modal.current.close();
   }, [dialog]);
-  const studied = sample ? 95 : 0;
+  const studied = sample ? 95 : Math.floor((study.data?.today.totalSeconds || 0) / 60);
+  const studyReady = sample || base !== "/dashboard" || !!study.data;
   const minutes = (value: number) => `${Math.floor(value / 60) ? `${Math.floor(value / 60)}h ` : ""}${value % 60}m`;
   const firstName = name.trim().split(/\s+/)[0] || "friend";
   const goalPercent = Math.min(100, Math.round(studied / goal * 100));
@@ -76,18 +80,18 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
         </div>
         {sample && <div className="desk-upnext-progress"><span className="desk-upnext-bar" role="progressbar" aria-label="Tasks done today" aria-valuemin={0} aria-valuemax={plans.length} aria-valuenow={doneCount}><b style={{ width: `${planPercent}%` }} /></span><small>{doneCount} of {plans.length} tasks done today</small></div>}
         {then.length > 0 && <p className="desk-upnext-then">Then: {then.map(plan => lower(plan.title)).join(" · ")}</p>}
-        <div className="desk-upnext-actions"><Link href={base + "/focus"} className="desk-upnext-start"><Play size={17} fill="currentColor" aria-hidden="true" />Start studying</Link><Link href={base + "/planner"} className="desk-upnext-plan">Plan today</Link></div>
+        <div className="desk-upnext-actions"><Link href={base + "/focus"} className="desk-upnext-start"><Play size={17} fill="currentColor" aria-hidden="true" />{!sample && study.data?.active ? "Open your timer" : "Start studying"}</Link><Link href={base + "/planner"} className="desk-upnext-plan">Plan today</Link></div>
       </section>
       {sample && <p className="desk-sample-note"><span />Sample data · won’t affect your account.</p>}
     </div>
 
     <div className="desk-sheet">
       <section className="desk-overview" aria-labelledby="overview-heading">
-        <div className="desk-section-heading"><h2 id="overview-heading">Your day</h2><span className="desk-overview-note">{sample ? "Sample" : "Preview"}</span></div>
+        <div className="desk-section-heading"><h2 id="overview-heading">Your day</h2><span className="desk-overview-note">{sample ? "Sample" : "Today"}</span></div>
         <div className="desk-stat-list">
-          <button type="button" className="desk-stat is-goal" aria-label={`Today's study goal: ${minutes(studied)} of ${minutes(goal)}. Preview editing the daily study goal.`} onClick={() => { setGoalDraft(String(goal)); setDialog("goal"); }}>
+          <button type="button" className="desk-stat is-goal" aria-label={`Today's study goal: ${minutes(studied)} of ${minutes(goal)}. Edit the daily study goal.`} onClick={() => { setGoalDraft(String(goal)); setDialog("goal"); }}>
             <span className="desk-stat-icon"><Target size={21} aria-hidden="true" /></span>
-            <span className="desk-stat-text"><strong>Study goal</strong><span>{minutes(studied)} / {minutes(goal)}</span></span>
+            <span className="desk-stat-text"><strong>Study goal</strong><span>{studyReady ? `${minutes(studied)} / ${minutes(goal)}` : "Syncing study time…"}</span></span>
             <span className="desk-ring" style={{ "--p": goalPercent } as CSSProperties} aria-hidden="true"><b>{goalPercent}%</b></span>
           </button>
           <Link href={base + "/subjects"} className="desk-stat is-subjects">
@@ -101,7 +105,7 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
             {sample ? <span className="desk-ring" style={{ "--p": planPercent } as CSSProperties} aria-hidden="true"><b>{planPercent}%</b></span> : <span className="desk-stat-go" aria-hidden="true"><ArrowUpRight size={18} /></span>}
           </Link>
         </div>
-        <p className="desk-goal-footnote">{sample ? "Sample progress · timer not connected" : "Preview goal · time tracking coming soon"}</p>
+        <p className="desk-goal-footnote">{sample ? "Sample progress · won’t change saved study time" : study.error ? "Study time couldn’t sync. Open Focus to retry." : studyReady ? studied >= goal ? "Daily goal reached. A little progress, saved." : `${minutes(goal - studied)} remaining · pauses and breaks don’t count` : "Opening your saved progress…"}</p>
       </section>
 
       <section className="desk-subjects" aria-labelledby="subjects-heading"><div className="desk-section-heading"><div><p className="desk-kicker">A PLACE FOR EVERY CHAPTER</p><h2 id="subjects-heading">Your subjects<span className="desk-count">{sample ? "03" : stored.loading || stored.error ? "—" : String(stored.subjects.length).padStart(2, "0")}</span></h2></div><Link href={base + "/subjects"} className="desk-text-action">{sample || stored.subjects.length ? "View all" : "Set up subjects"}<ArrowUpRight size={16} /></Link></div>
@@ -116,6 +120,6 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
         <section className="desk-next-up" aria-labelledby="upcoming-heading"><div className="desk-section-heading"><div><p className="desk-kicker">A LITTLE LOOK AHEAD</p><h2 id="upcoming-heading">Coming up</h2></div><CalendarDays size={21} aria-hidden="true" /></div>{sample ? <><div className="desk-deadline"><span className="desk-deadline-date"><strong>{examDay}</strong>{examMonth}</span><div><span className="desk-event-type">EXAM · SAMPLE</span><h3>Mathematics assessment</h3><p>Integration & applications</p><span className="desk-countdown">In 5 days{examLong ? ` · ${examLong}` : ""}</span></div><span className="desk-thumb is-large subject-colour-sage"><SubjectArt name="Mathematics" colour="sage" /></span></div><p className="desk-next-note">A little preparation today.<br />A little more confidence tomorrow.</p></> : <p className="desk-next-note">Nothing on the horizon yet.<br />Your exams and deadlines will have a home here.</p>}<Link href={base + "/calendar"} className="desk-text-action">Open calendar<ArrowRight size={16} /></Link></section></div>
     </div>
 
-    <dialog ref={modal} className="desk-dialog" onCancel={() => setDialog(null)} onClose={() => { setDialog(null); setError(""); }} onClick={event => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close(); } }} aria-labelledby="desk-dialog-title"><button className="desk-dialog-close desk-icon-button" onClick={close} aria-label="Close dialog"><X size={20} /></button>{dialog === "goal" ? <form onSubmit={event => { event.preventDefault(); const value = Number(goalDraft); if (!Number.isInteger(value) || value < 15 || value > 720) { setError("Choose a whole number from 15 to 720 minutes."); return; } setGoal(value); close(); }}><p className="desk-kicker">A LITTLE INTENTION</p><h2 id="desk-dialog-title">Make time for <em>you.</em></h2><p>This is a design preview. Your goal changes only on this screen and resets when you leave.</p><label htmlFor="daily-goal">Daily goal in minutes</label><input id="daily-goal" type="number" inputMode="numeric" min={15} max={720} step={1} required value={goalDraft} onChange={e => setGoalDraft(e.target.value)} aria-invalid={!!error} aria-describedby="goal-error" /><p id="goal-error" role="status" className="field-error">{error}</p><button className="desk-primary" type="submit">Preview goal<Check size={17} /></button></form> : typeof dialog === "number" ? <><p className="desk-kicker">SUBJECT PREVIEW</p><h2 id="desk-dialog-title">{subjects[dialog].name}</h2><p>{subjects[dialog].topic}</p><p>{subjects[dialog].detail}</p><div className="desk-dialog-note">Sample subject. Materials and subject editing aren’t connected yet.</div><Link className="desk-primary" href={base + "/subjects"}>Explore subjects<ArrowRight size={17} /></Link></> : null}</dialog>
+    <dialog ref={modal} className="desk-dialog" onCancel={() => setDialog(null)} onClose={() => { setDialog(null); setError(""); }} onClick={event => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close(); } }} aria-labelledby="desk-dialog-title"><button className="desk-dialog-close desk-icon-button" onClick={close} aria-label="Close dialog"><X size={20} /></button>{dialog === "goal" ? <form onSubmit={async event => { event.preventDefault(); const value = Number(goalDraft); if (!Number.isInteger(value) || value < 15 || value > 720) { setError("Choose a whole number from 15 to 720 minutes."); return; } if (sample || base !== "/dashboard") { setSampleGoal(value); close(); } else if (await study.saveGoal(value)) close(); else setError("Your goal couldn’t save. Check your connection and try again."); }}><p className="desk-kicker">A LITTLE INTENTION</p><h2 id="desk-dialog-title">Make time for <em>you.</em></h2><p>{sample || base !== "/dashboard" ? "This preview goal resets when you leave." : "Your goal is saved to your account. Only study time counts toward it."}</p><label htmlFor="daily-goal">Daily goal in minutes</label><input id="daily-goal" type="number" inputMode="numeric" min={15} max={720} step={1} required disabled={study.busy} value={goalDraft} onChange={e => setGoalDraft(e.target.value)} aria-invalid={!!error} aria-describedby="goal-error" /><p id="goal-error" role="status" className="field-error">{error}</p><button className="desk-primary" type="submit" disabled={study.busy}>{study.busy ? "Saving…" : sample || base !== "/dashboard" ? "Preview goal" : "Save goal"}<Check size={17} /></button></form> : typeof dialog === "number" ? <><p className="desk-kicker">SUBJECT PREVIEW</p><h2 id="desk-dialog-title">{subjects[dialog].name}</h2><p>{subjects[dialog].topic}</p><p>{subjects[dialog].detail}</p><div className="desk-dialog-note">Sample subject. Materials and subject editing aren’t connected yet.</div><Link className="desk-primary" href={base + "/subjects"}>Explore subjects<ArrowRight size={17} /></Link></> : null}</dialog>
   </>;
 }

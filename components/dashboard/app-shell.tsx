@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CalendarDays, House, LayoutList, Settings2, Timer, ArrowUpRight } from "lucide-react";
+import { FocusProvider } from "@/components/focus/focus-provider";
 import { StudyBook } from "@/components/study-book";
 import "./dashboard-polish.css";
 import { AuthSuccessNotice } from "@/components/auth/auth-success-notice";
@@ -40,6 +41,9 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
     const main = mainRef.current, bar = topbarRef.current;
     if (!main || !bar) return;
     const phone = matchMedia("(max-width: 800px)");
+    const app = bar.closest<HTMLElement>(".desk-app");
+    const modeObserver = new MutationObserver(() => updateHeader(false));
+    if (app) modeObserver.observe(app, { attributes: true, attributeFilter: ["data-focus-mode"] });
     let lastY = main.scrollTop, direction = 0, anchor = lastY, barHeight = 0;
     let inSubject = !!main.querySelector(".subject-workspace-hero");
     const contentObserver = new MutationObserver(() => {
@@ -59,14 +63,14 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
       const y = main.scrollTop, delta = y - lastY;
       if (delta && Math.sign(delta) !== direction) { direction = Math.sign(delta); anchor = lastY; }
       lastY = y;
-      if (!phone.matches || inSubject || y < 24) updateHeader(false);
+      if (!phone.matches || app?.dataset.focusMode === "true" || inSubject || y < 24) updateHeader(false);
       else if (direction > 0 && y > 96 && y - anchor > 16) updateHeader(true);
       else if (direction < 0 && anchor - y > 12) updateHeader(false);
     };
     const reset = () => { if (!phone.matches) updateHeader(false); };
     phone.addEventListener("change", reset);
     main.addEventListener("scroll", onScroll, { passive: true });
-    return () => { contentObserver.disconnect(); sizeObserver.disconnect(); phone.removeEventListener("change", reset); main.removeEventListener("scroll", onScroll); };
+    return () => { modeObserver.disconnect(); contentObserver.disconnect(); sizeObserver.disconnect(); phone.removeEventListener("change", reset); main.removeEventListener("scroll", onScroll); };
   }, [pathname, updateHeader]);
   useEffect(() => { updateHeader(false); }, [pathname, updateHeader]);
   useEffect(() => {
@@ -79,7 +83,7 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
     const active = pathname === base + path;
     return <Link key={path} href={base + path} className={`desk-nav-link${active ? " is-active" : ""}${mobile && path === "/focus" ? " is-fab" : ""}`} aria-current={active ? "page" : undefined}><Icon size={21} aria-hidden="true" /><span>{label}</span><NavigationPending /></Link>;
   });
-  return <div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
+  return <FocusProvider userId={userId} preview={preview}><div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
     <a href="#desk-main" className="skip-link">Skip to your desk</a>
     <aside className="desk-sidebar">
       <Link href={base} className="desk-brand"><StudyBook size={29} /><span>study<span className="brand-light">desk</span><span className="brand-dot">.</span></span></Link>
@@ -92,5 +96,5 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
       <main id="desk-main" ref={mainRef} className="desk-main" tabIndex={-1}>{preview && <p className="desk-preview-label">Design preview · fictional student · no account data</p>}{children}<footer className="desk-footer">Your own space. Your own pace.<span>studydesk.</span></footer></main>
     </div>
     <nav className="desk-bottom-nav" aria-label="Mobile navigation">{navigation(true)}</nav>
-  </div>;
+  </div></FocusProvider>;
 }

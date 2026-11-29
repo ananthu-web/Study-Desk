@@ -191,7 +191,7 @@ Limits: five folder levels, 100 folders and 200 materials per subject, 20 MB/PDF
 
 **Implementation status:** Complete for this scope and verified with isolated database/API tests plus real browser B2 uploads and PDF reading. No real Atlas student data was touched by tests. Production B2/CRON environment variables and physical iPhone verification remain deployment steps; see [Subjects blueprint](subjects-blueprint.md) and [storage setup](storage-setup.md).
 
-**Acceptance:** Students can manage subjects, folders, PDFs, links, and quick notes with privacy, clear feedback, and recoverable failures. The Focus link opens its landing page; timer integration is Stage 4.
+**Acceptance:** Students can manage subjects, folders, PDFs, links, and quick notes with privacy, clear feedback, and recoverable failures. The Focus link now opens the saved timer with that subject selected; see Stage 4.
 
 ## 8. Stage 4 — Timer, goals, and Focus Mode
 
@@ -204,7 +204,7 @@ Limits: five folder levels, 100 folders and 200 materials per subject, 20 MB/PDF
 - Actual-versus-goal progress and dashboard integration.
 - Distraction-free Focus Mode.
 
-Define refresh, reopening, backgrounding, subject switching, early ending, duplicate timers, interrupted saves, timezone, and date-boundary behaviour before implementation.
+Refresh, reopening, backgrounding, subject switching, early ending, duplicate timers, interrupted saves, timezone, and date-boundary behaviour are defined in [the Focus blueprint](focus-blueprint.md).
 
 Starting rules:
 
@@ -215,6 +215,8 @@ Starting rules:
 - Keep animation independent from timekeeping correctness.
 
 **Acceptance:** Time remains accurate through normal interruptions and saved sessions update progress consistently.
+
+**Implementation status:** Saved 45/10 subject timers, pause/resume/end/skip break, capped timestamp-based background reconciliation, daily and per-subject totals, saved goals, Home integration, recent history and Focus Mode are implemented. API/concurrency and Chrome/WebKit tests use an isolated local database. Physical installed-iPhone lock-screen and wake-lock checks remain. Background alarms are not implemented. See [Focus blueprint](focus-blueprint.md).
 
 ## 9. Stage 5 — Planner
 
@@ -388,7 +390,7 @@ Judge the result by clarity, character, consistency, accessibility, reliability,
 
 ## 15. Next action
 
-Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` and can switch between their empty desk and an explicitly labelled sample desk. The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature blueprint is Stage 4: Focus, timer, and goals. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
+Review Stage 2's dashboard frontend on a physical iPhone and confirm its direction before integrating study data. The local design preview is `/preview/dashboard`; signed-in users use `/dashboard` and can switch between their empty desk and an explicitly labelled sample desk. The complete Subjects implementation is locally verified. Set B2 and CRON environment variables in Vercel, deploy, and review the full flow on a physical iPhone. The next feature blueprint is Stage 5: Planner; Focus/timer/goals are implemented and ready for physical-device review. Stage 1 still needs an email provider for recovery/verification and deployed authentication checks before public launch.
 
 Guest entry behaviour: new visitors, logged-out users, and users with expired or invalid sessions land on the welcome page (`/`), including when opening a protected dashboard URL. Successful logout returns to welcome. The installed app starts at `/`. Valid signed-in visitors are redirected from entry pages to `/dashboard`; explicit Sign in and Get started actions still open their respective forms.
 

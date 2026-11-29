@@ -1,0 +1,64 @@
+# Focus, timer and daily study goals
+
+## Purpose and scope
+
+Give a student one trustworthy study block tied to a saved subject, then record real elapsed study time toward daily goals. Keep StudyDesk's green hero, rounded paper sheet, readable text, floating navigation, theme support and short section transitions. Planner and Calendar remain separate future features.
+
+Default cycle: 45 minutes study, then 10 minutes break. One active session per account across browser tabs/devices. Starting another subject requires ending the current session. After a completed break, starting the next study block requires a tap; the app never chains unattended study blocks.
+
+## Controls and behaviour
+
+- Select a saved subject and start. A subject's Open Focus link supplies its ID.
+- Pause/resume either study or break. Paused time and break time never count as study.
+- End early to keep the partial study time. End during a break retains the preceding study time.
+- Skip break to become ready; a fresh study block still needs Start next session.
+- Show current phase, a timestamp-derived countdown, subject and recent saved sessions.
+- Show today's total, overall goal and per-subject actual versus goal. Default overall goal is 120 minutes; save 15–720 whole minutes. Per-subject goals stay in the subject editor.
+- Focus Mode hides navigation and secondary content, keeps essential controls and an explicit exit, and supports Escape. It is an app layout mode rather than a promise of native iPhone fullscreen.
+- Optional Keep screen awake requests a browser wake lock when supported. Failure does not affect timekeeping. No audible background alarms or push notifications are claimed.
+
+## Accurate time and interruptions
+
+The server owns start times, phase deadlines and recorded intervals; the browser cannot submit elapsed time, durations or arbitrary credits. Browser ticks only update the visible countdown. Refreshing, leaving a section or locking the phone does not pause a running schedule. On return, refresh from the server. Signing out also leaves the capped schedule intact; logging back in recovers it. Use End session when stopping study.
+
+A study block is capped at its planned end. A break starts at that exact end, even if reconciliation happens later. If the app remains closed longer than the entire cycle, it returns Ready with only that one study block credited. It does not count the whole absence. Pause/end accrue the current study interval once; state/version checks prevent duplicate credits.
+
+Only the Focus screen ticks once per second while visible. The shared provider polls every 15 seconds during running study/break and every minute otherwise; visibility, focus, pageshow, online and other-tab updates also refresh it. A one-shot deadline refresh handles phase changes. Requests have bounded waiting, stale reads cannot overwrite a newer mutation, and a failed change remains visible with Sync now. Nothing is queued as falsely saved. Starting uses a stable request ID so retries cannot create another session.
+
+Browser restrictions: [background timer throttling](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) makes interval-tick accounting unreliable. [Wake locks](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) can be released when a page is hidden or system power policy requires it. Reacquire on visibility when requested; saved server timestamps remain authoritative.
+
+## Daily totals and timezone
+
+Use the saved settings timezone, initially the browser's IANA timezone (UTC fallback). Display which timezone defines the study day. Split each study interval at local midnight; do not attribute a whole cross-midnight block to its starting date. Find actual local date boundaries so DST days may be 23 or 25 hours. No timestamp or timezone sent by a client changes previously credited server intervals.
+
+Today totals include the current running study interval up to now, capped by its deadline, plus saved intervals intersecting that day. Show seconds for very short sessions and hours/minutes for longer totals. Home reads the same shared state; sample data remains explicitly separate. Summary display can trail the live countdown by the provider refresh interval. A visible local-midnight boundary schedules its own refresh.
+
+## Storage and concurrency
+
+`study_sessions`: owner, subject ID/name snapshot, idempotency key, active/status/phase, server start/end/deadline, accumulated study/break milliseconds, disjoint study intervals and version.
+
+Indexes enforce one active record per owner, unique start key per owner, and owner/time access. Commands use compare-and-swap versions. A start transaction verifies/locks its subject against deletion and checks the active session. Competing starts or stale controls return 409, followed by state refresh. The interface locks controls while changing state. Resume is bounded after 500 recorded intervals; the student can always end and start a fresh session.
+
+`study_settings`: owner ID, daily goal and timezone. No client-supplied owner is accepted.
+
+Deleting a subject marks it deleting and ends its active timer in the same subject transaction. Starts cannot race past that deletion. Previously recorded study history is retained with its subject name snapshot, including today's actual time, while the deleted subject's goal no longer applies.
+
+## API
+
+`GET /api/focus?timezone=Asia%2FKolkata`: active timer, server clock, own subjects, settings, today totals and up to eight recent records. No-store.
+
+`POST /api/focus`: `{ action: "start", subjectId, requestId }`, or `{ action: "pause" | "resume" | "skip-break" | "end", sessionId, version }`.
+
+`PATCH /api/focus`: `{ goalMinutes, timezone }`.
+
+Every endpoint verifies the database session. Mutations require a trusted Origin, bounded JSON and strictly allowed fields. All reads and writes filter by authenticated owner. Server errors are generic; failures never authorize access. No public test-duration or timestamp override exists.
+
+## Verification and remaining limits
+
+`npm run test:focus:clock` covers partial time, paused/break exclusion, unattended caps, read immutability/idempotence, timezone validation, DST days and midnight splitting.
+
+`npm run test:focus` is restricted to localhost and a `studydesk_auth_test*` database. It exercises authenticated API actions, ownership, races, idempotent starts, version conflicts, transitions, deletion and saved goals. Only that isolated test DB can be adjusted to reach a phase boundary quickly. Cleanup targets only random test users and their records.
+
+Browser acceptance: phone widths including 320px, both themes, real start/pause/resume/end, refresh recovery, cross-tab changes, subject selection, Focus Mode/exit, offline sync failure/retry and Home goal persistence. Physical installed-iPhone locking and wake-lock behaviour must still be checked; browser emulation is not proof of native background delivery.
+
+Verified on 29 November 2026: production build, clock tests, isolated Focus API tests, existing subject regression tests, and Chrome/WebKit browser flows passed. Browser checks covered responsive widths, both themes, refresh recovery, cross-tab updates, offline controls, a lost start response, capped unattended time, Focus Mode and Home goal persistence. WebKit also verified capsule input styling and the wake-lock request/release flow with a browser stub; physical iPhone behaviour remains unverified. The production build still reports the existing Next.js dependency security advisory; this feature does not resolve it.

@@ -66,3 +66,6 @@ Two-column phone verification: browser checks passed at 320/360/390/430/560px wi
 
 
 Performance: subject, tab and folder URL changes use the Next-integrated native History API because these query parameters select client views, not server page data. Back/Forward still works and tab/folder changes keep scroll position. Opening a different subject retains its existing scroll reset. Material/note APIs continue verifying every request. Browser checks confirm zero RSC requests for these local view changes.
+
+
+Focus integration: Open Focus includes the subject ID. Deleting a subject transactionally ends that subject's active timer; its recorded study history is retained privately with a name snapshot. New starts lock against deleting subjects. Existing folder/PDF/link/note cleanup semantics are unchanged.

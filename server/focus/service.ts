@@ -1,0 +1,130 @@
+import "server-only";
+import { ObjectId, MongoServerError, type Db, type ClientSession } from "mongodb";
+import { getDatabase } from "@/server/db/mongodb";
+import { SubjectError, listSubjects } from "@/server/subjects/service";
+import { advance, accrue, dayBounds, overlapMs, studyIntervals, validTimezone, STUDY_MS, BREAK_MS, type FocusRecord } from "./clock";
+import type { ActiveFocus, FocusState } from "@/components/focus/types";
+type Record = FocusRecord & { _id: ObjectId };
+type Settings = { _id: string; goalMinutes: number; timezone: string };
+const globals = globalThis as typeof globalThis & { studyDeskFocusIndexes?: Promise<void> };
+function fail(status: number, code: string, message: string): never { throw new SubjectError(status, code, message); }
+async function database() {
+  const { db } = await getDatabase();
+  globals.studyDeskFocusIndexes ??= Promise.all([
+    db.collection("study_sessions").createIndex({ userId: 1 }, { unique: true, partialFilterExpression: { active: true }, name: "one_active_focus_per_user" }),
+    db.collection("study_sessions").createIndex({ userId: 1, startKey: 1 }, { unique: true, name: "idempotent_focus_start" }),
+    db.collection("study_sessions").createIndex({ userId: 1, startedAt: -1 }),
+    db.collection("study_sessions").createIndex({ userId: 1, "intervals.end": 1 }),
+  ]).then(() => undefined).catch(error => { globals.studyDeskFocusIndexes = undefined; throw error; });
+  await globals.studyDeskFocusIndexes; return db;
+}
+function fields(input: unknown, allowed: string[]) {
+  if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !allowed.includes(key))) fail(400, "INVALID_FOCUS", "Please check the timer details.");
+  return input as { [key: string]: unknown };
+}
+function id(value: unknown) { if (typeof value !== "string" || !/^[a-f\d]{24}$/i.test(value)) fail(404, "FOCUS_NOT_FOUND", "This session is no longer available."); return new ObjectId(value as string); }
+function dto(row: Record, now: Date): ActiveFocus {
+  const budget = row.phase === "study" ? row.studyDurationMs : row.breakDurationMs;
+  const elapsed = row.phase === "study" ? row.studyMs : row.breakMs;
+  return { id: String(row._id), subjectId: row.subjectId, subjectName: row.subjectName, phase: row.phase, status: row.status, version: row.version,
+    remainingMs: row.status === "running" && row.endsAt ? Math.min(budget, Math.max(0, +row.endsAt - +now)) : row.status === "ready" || row.status === "ended" ? 0 : Math.max(0, budget - elapsed),
+    endsAt: row.endsAt ? +row.endsAt : null, studyMs: accrue(row, now).studyMs, startedAt: +row.startedAt };
+}
+async function activeSession(db: Db, userId: string, now: Date) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const row = await db.collection<Record>("study_sessions").findOne({ userId, active: true });
+    if (!row) return null;
+    const next = advance(row, now) as Record;
+    if (next.status === row.status && next.phase === row.phase) return row;
+    next.version++;
+    if ((await db.collection<Record>("study_sessions").replaceOne({ _id: row._id, userId, version: row.version, active: true }, next)).matchedCount) return next;
+  }
+  fail(409, "FOCUS_CHANGED", "The timer changed in another window. Refresh it and try again.");
+}
+export async function focusState(userId: string, timezoneHint: unknown): Promise<FocusState> {
+  const db = await database(); const now = new Date();
+  const [active, settings, subjects] = await Promise.all([activeSession(db, userId, now), db.collection<Settings>("study_settings").findOne({ _id: userId }), listSubjects(userId)]);
+  const timezone = settings?.timezone || (validTimezone(timezoneHint) ? timezoneHint : "UTC");
+  const bounds = dayBounds(now, timezone);
+  const [records, recent] = await Promise.all([
+    db.collection<Record>("study_sessions").find({ userId, $or: [{ active: true }, { intervals: { $elemMatch: { start: { $lt: bounds.end }, end: { $gt: bounds.start } } } }] }).toArray(),
+    db.collection<Record>("study_sessions").find({ userId }).sort({ startedAt: -1 }).limit(8).toArray(),
+  ]);
+  const totals = new Map<string, { name: string; ms: number }>();
+  for (const record of records) {
+    const ms = studyIntervals(record, now).reduce((sum, interval) => sum + overlapMs(interval, bounds.start, bounds.end), 0);
+    if (ms) { const previous = totals.get(record.subjectId); totals.set(record.subjectId, { name: record.subjectName, ms: (previous?.ms || 0) + ms }); }
+  }
+  return { serverNow: Date.now(), active: active ? { ...dto(active, now), subjectName: subjects.find(subject => subject.id === active.subjectId)?.name || active.subjectName } : null, subjects,
+    settings: { goalMinutes: settings?.goalMinutes ?? 120, timezone },
+    today: { date: bounds.date, startsAt: +bounds.start, endsAt: +bounds.end, totalSeconds: Math.floor([...totals.values()].reduce((sum, item) => sum + item.ms, 0) / 1000),
+      subjects: [...new Set([...subjects.map(subject => subject.id), ...totals.keys()])].map(subjectId => ({ subjectId, name: subjects.find(s => s.id === subjectId)?.name ?? totals.get(subjectId)!.name, seconds: Math.floor((totals.get(subjectId)?.ms || 0) / 1000), goalMinutes: subjects.find(s => s.id === subjectId)?.goal ?? null })) },
+    recent: recent.map(row => ({ id: String(row._id), name: row.subjectName, seconds: Math.floor(studyIntervals(row, now).reduce((sum, interval) => sum + +interval.end - +interval.start, 0) / 1000), startedAt: +row.startedAt, status: advance(row, now).status })) };
+}
+export async function focusAction(userId: string, input: unknown) {
+  const value = fields(input, ["action", "subjectId", "requestId", "sessionId", "version"]);
+  const db = await database(), now = new Date();
+  if (value.action === "start") {
+    if (Object.keys(value).some(k => !["action", "subjectId", "requestId"].includes(k)) || typeof value.requestId !== "string" || !/^[a-f\d-]{36}$/i.test(value.requestId)) fail(400, "INVALID_START", "Please start this session again.");
+    const subjectId = String(id(value.subjectId)), startKey = value.requestId as string;
+    if (await db.collection<Record>("study_sessions").findOne({ userId, startKey })) return;
+    const { client } = await getDatabase(); const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        if (await db.collection<Record>("study_sessions").findOne({ userId, startKey }, { session })) return;
+        // Serialize against subject deletion as well as concurrent session starts.
+        const subject = await db.collection("subjects").findOneAndUpdate({ _id: id(subjectId), userId, deleting: { $ne: true } }, { $inc: { focusRevision: 1 } }, { session, returnDocument: "after" });
+        if (!subject) fail(404, "SUBJECT_NOT_FOUND", "Choose a subject that is still available.");
+        const existing = await db.collection<Record>("study_sessions").findOne({ userId, active: true }, { session });
+        if (existing) {
+          const settled = advance(existing, now) as Record;
+          if (settled.status !== "ready") fail(409, "FOCUS_ACTIVE", "You already have a timer. End it before starting another subject.");
+          await db.collection<Record>("study_sessions").replaceOne({ _id: existing._id, userId, version: existing.version }, { ...settled, active: false, status: "ended", endedAt: now, version: existing.version + 1 }, { session });
+        }
+        await db.collection<Record>("study_sessions").insertOne({ _id: new ObjectId(), userId, subjectId, subjectName: subject.name, startKey, active: true, status: "running", phase: "study", studyMs: 0, breakMs: 0, studyDurationMs: STUDY_MS, breakDurationMs: BREAK_MS, runningSince: now, endsAt: new Date(+now + STUDY_MS), intervals: [], startedAt: now, endedAt: null, version: 1 }, { session });
+      });
+    } catch (error) {
+      if (error instanceof MongoServerError && error.code === 11000) {
+        if (await db.collection<Record>("study_sessions").findOne({ userId, startKey })) return;
+        fail(409, "FOCUS_ACTIVE", "Another timer was just started. Refresh to continue it.");
+      }
+      throw error;
+    } finally { await session.endSession(); }
+    return;
+  }
+  if (!["pause", "resume", "skip-break", "end"].includes(String(value.action)) || Object.keys(value).some(k => !["action", "sessionId", "version"].includes(k)) || !Number.isInteger(value.version) || Number(value.version) < 1) fail(400, "INVALID_ACTION", "Please refresh this timer and try again.");
+  const row = await db.collection<Record>("study_sessions").findOne({ _id: id(value.sessionId), userId, active: true });
+  if (!row) fail(404, "FOCUS_NOT_FOUND", "This timer has already ended. Refresh your desk.");
+  if (row!.version !== value.version) fail(409, "FOCUS_CHANGED", "The timer changed in another window. Refresh to use its latest state.");
+  let next = advance(row!, now) as Record;
+  if (value.action === "pause") {
+    if (next.status !== "running") fail(409, "INVALID_STATE", "This timer is no longer running.");
+    next = accrue(next, now) as Record; next.status = "paused";
+  } else if (value.action === "resume") {
+    if (next.status !== "paused") fail(409, "INVALID_STATE", "This timer is no longer paused.");
+    if (next.intervals.length >= 500) fail(400, "SESSION_LIMIT", "End this session and start a fresh one.");
+    next.status = "running"; next.runningSince = now;
+    next.endsAt = new Date(+now + (next.phase === "study" ? next.studyDurationMs - next.studyMs : next.breakDurationMs - next.breakMs));
+  } else if (value.action === "skip-break") {
+    if (next.phase !== "break" || next.status === "ready") fail(409, "INVALID_STATE", "There is no active break to skip.");
+    next = accrue(next, now) as Record; next.status = "ready";
+  } else {
+    next = accrue(next, now) as Record; next.status = "ended"; next.active = false; next.endedAt = now;
+  }
+  next.version = row!.version + 1;
+  if (!(await db.collection<Record>("study_sessions").replaceOne({ _id: row!._id, userId, version: row!.version, active: true }, next)).matchedCount) fail(409, "FOCUS_CHANGED", "Another window changed this timer. Refresh before continuing.");
+}
+export async function saveFocusSettings(userId: string, input: unknown) {
+  const value = fields(input, ["goalMinutes", "timezone"]);
+  if (!Number.isInteger(value.goalMinutes) || Number(value.goalMinutes) < 15 || Number(value.goalMinutes) > 720 || !validTimezone(value.timezone)) fail(400, "INVALID_SETTINGS", "Choose a 15–720 minute goal and a valid timezone.");
+  const db = await database();
+  await db.collection<Settings>("study_settings").updateOne({ _id: userId }, { $set: { goalMinutes: value.goalMinutes as number, timezone: value.timezone as string } }, { upsert: true });
+}
+/** Called inside the subject-deletion transaction. Keep the time history with its name snapshot. */
+export async function endSubjectFocus(db: Db, session: ClientSession, userId: string, subjectId: string) {
+  const row = await db.collection<Record>("study_sessions").findOne({ userId, subjectId, active: true }, { session });
+  if (!row) return;
+  const now = new Date(), next = accrue(advance(row, now), now) as Record;
+  next.active = false; next.status = "ended"; next.endedAt = now; next.version = row.version + 1;
+  await db.collection<Record>("study_sessions").replaceOne({ _id: row._id, userId, version: row.version }, next, { session });
+}

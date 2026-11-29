@@ -90,7 +90,7 @@ export function ThemeSync() {
       const nextMain = nextApp?.querySelector<HTMLElement>(".desk-main") ?? null;
       if (nextApp !== app) {
         appObserver.disconnect(); app = nextApp;
-        if (app) appObserver.observe(app, { attributes: true, attributeFilter: ["class"] });
+        if (app) appObserver.observe(app, { attributes: true, attributeFilter: ["class", "data-focus-mode"] });
       }
       if (nextMain !== main) {
         contentObserver.disconnect(); sizeObserver.disconnect(); intersections?.disconnect(); main = nextMain;
