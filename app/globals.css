@@ -438,6 +438,41 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* Entry screens share one edge-to-edge green surface; the capsules float above it. */
+body:has(.auth-layout) { background: var(--panel); background-image: none; }
+body:has(.auth-layout)::before, body:has(.auth-layout)::after { display: none; }
+.auth-layout {
+  --paper: var(--panel);
+  --ink: #f2f0df;
+  --muted: #d0d8c7;
+  --accent: #d1dbb8;
+  --accent-hover: #e2e8d0;
+  --line: #c3cfb540;
+  --note: #ffffff0a;
+  --input: #ffffff0a;
+  --error: #f3a294;
+  color: var(--ink); background: var(--panel);
+}
+.auth-layout .story-panel { background: transparent; border-radius: 0; }
+.auth-layout .story-panel::after { display: none; }
+.auth-layout .brand, .auth-layout .theme-toggle {
+  background: #fffefa; color: #263a31; border-color: #dedfd5;
+}
+.auth-layout .brand-mark { color: #345645; }
+:root[data-theme="dark"] .auth-layout .brand,
+:root[data-theme="dark"] .auth-layout .theme-toggle {
+  background: #292a28; color: #eeece4; border-color: #454641;
+}
+:root[data-theme="dark"] .auth-layout .brand-mark { color: #b4c49b; }
+.auth-layout .entry-panel { background: transparent; border: 0; border-radius: 0; }
+@media (max-width: 760px), (max-width: 1000px) and (max-height: 500px) {
+  .auth-layout { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .auth-layout .form-topbar { right: max(16px, env(safe-area-inset-right)); }
+  .auth-layout .form-main { padding-inline: 0; }
+  .auth-layout .entry-panel { max-width: 480px; }
+  .auth-layout .entry-panel-content { padding-inline: 8px; }
+}
+
 /* Streamed opening/route fallback: no JavaScript or artificial waiting period. */
 .app-loading { min-height: 100svh; min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: var(--paper); color: var(--ink); }
 .app-loading-content { display: flex; flex-direction: column; align-items: center; text-align: center; }

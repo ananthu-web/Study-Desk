@@ -19,7 +19,9 @@ function visible(element: Element | null): element is HTMLElement {
 export function syncBrowserChrome() {
   const root = document.documentElement;
   let colour = getComputedStyle(root).getPropertyValue("--paper").trim();
-  if (matchMedia("(max-width: 800px)").matches) {
+  const entry = document.querySelector(".auth-layout");
+  if (visible(entry)) colour = getComputedStyle(entry).backgroundColor;
+  else if (matchMedia("(max-width: 800px)").matches) {
     const loading = document.querySelector(".app-loading");
     const reader = document.querySelector(".pdf-reader[open]");
     const app = document.querySelector(".desk-app");

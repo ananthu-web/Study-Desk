@@ -446,3 +446,7 @@ Stalled section recovery: the reported screenshot is the nested dashboard loadin
 
 
 Section-loading visual continuity: retain a green hero with heading placeholders and the same rounded cream/charcoal sheet while a section loads, keeping the shared header and floating bubbles stable. Use a small book with one rotating border ring and static two-column card skeletons, not a separate cream panel with a hard colour break. Keep the 8-second recovery message and reload action. Ready sections enter with a 160ms, 4px opacity/transform transition starting at 92% opacity so text is visible immediately; no stagger or minimum loading duration, and no animation on each scroll frame. Honour reduced motion by stopping the ring and entry transitions. The root launch loader is unchanged. This explicitly restores a restrained section-entry transition while retaining the performance changes.
+
+### Approved entry-screen surface (29 November 2026)
+
+Use the existing green edge to edge on welcome, login and signup, without the outer cream surround or inset green card border. Keep floating logo/theme capsules, all accepted copy and artwork, readable capsule inputs, safe areas, and responsive content widths. Retain cream reading surfaces inside the study app. See `docs/login-frontend-blueprint.md`.
