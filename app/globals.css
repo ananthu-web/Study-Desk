@@ -950,7 +950,7 @@ body:has(.auth-layout)::before, body:has(.auth-layout)::after { display: none; }
 }
 
 /* Keep the close control reachable while long phone forms scroll inside the dialog. */
-.subject-dialog { padding: 0; overflow: hidden; }
+.subject-dialog { margin: auto; padding: 0; overflow: hidden; }
 .subject-dialog[open] { display: flex; flex-direction: column; }
 .subject-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 32px 28px 24px; }
 .subject-dialog > .desk-dialog-close { z-index: 2; }

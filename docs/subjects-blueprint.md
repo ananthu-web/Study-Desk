@@ -71,3 +71,10 @@ Performance: subject, tab and folder URL changes use the Next-integrated native 
 Focus integration: Open Focus includes the subject ID. Deleting a subject transactionally ends that subject's active timer; its recorded study history is retained privately with a name snapshot. New starts lock against deleting subjects. Existing folder/PDF/link/note cleanup semantics are unchanged.
 
 Planner integration: subject deletion removes the association from saved tasks in the same transaction while retaining their titles, notes, dates, estimates and completion. Subject-linked creates/edits lock against deletion. Tasks and recorded Focus history are retained; material cleanup semantics are unchanged.
+
+
+## Subject popup alignment — 29 November 2026
+
+The subject dialog explicitly uses auto margins so the native modal stays centred on both axes. Tailwind's margin reset previously left it at the viewport's top-left despite its constrained width. Preserve the existing rounded surface, responsive width/height limits, fixed close control and internally scrolling form, including on short screens.
+
+Verification: Chrome and WebKit passed both themes at 320×568, 390×844, 414×896, 430×932, 390×380 and 1440×900. The dialog was centred with viewport clearance, no horizontal form overflow, internally reachable submit/cancel actions and a reachable close button while scrolled; dismissal passed and no browser runtime errors occurred. Reviewed the WebKit phone screenshot. These are browser checks, not a physical iPhone keyboard/PWA test.
