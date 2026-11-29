@@ -47,7 +47,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
   const running = active?.status === "running", paused = active?.status === "paused", ready = active?.status === "ready", onBreak = active?.phase === "break";
   const serverNow = data ? data.serverNow + Math.max(0, tick - receivedAt) : tick;
   const remaining = running && active?.endsAt ? Math.max(0, active.endsAt - serverNow) : active?.remainingMs ?? 45 * 60000;
-  const total = (onBreak ? 10 : 45) * 60000, progress = active && !ready ? Math.min(1, 1 - remaining / total) : 0;
+  const total = (onBreak ? 10 : 45) * 60000, progress = active && !ready ? Math.max(0, Math.min(1, 1 - remaining / total)) : 0;
   const totalSeconds = data?.today.totalSeconds || 0, target = data?.settings.goalMinutes || 120;
   const chosen = active && !ready ? active.subjectId : selected;
   const chosenName = active && !ready ? active.subjectName : subjects.find(s => s.id === chosen)?.name;
@@ -57,17 +57,30 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
     <div className="desk-sheet focus-sheet">
       {preview && <p className="focus-notice">Design preview · sign in to run a saved timer.</p>}
       {error && <div className="focus-notice is-error" role="alert"><p>{error}</p><button className="desk-outline-button" onClick={() => void refresh()} disabled={busy}><RotateCw size={16} />Sync now</button></div>}
-      <section ref={timerRef} className={`focus-card${onBreak ? " is-break" : ""}`} aria-labelledby="focus-title">
-        <div className="focus-card-top"><span className="focus-phase">{onBreak ? <Coffee size={16} /> : <Timer size={16} />}{ready ? "Ready for your next chapter" : paused ? "Paused" : onBreak ? "A little breathing room" : "Study time"}</span><button type="button" className="desk-icon-button" aria-label={immersive ? "Leave Focus Mode" : "Enter Focus Mode"} onClick={() => setImmersive(v => !v)}>{immersive ? <Minimize2 size={19} /> : <Maximize2 size={19} />}</button></div>
+      <section ref={timerRef} className={`focus-card${onBreak && !ready ? " is-break" : ""}`} data-state={ready ? "ready" : paused ? "paused" : running ? "running" : "idle"} aria-labelledby="focus-title">
+        <div className="focus-card-top"><span className="focus-phase">{onBreak && !ready ? <Coffee size={16} /> : <Timer size={16} />}{ready ? "Ready when you are" : paused ? "Paused" : onBreak ? "A little breathing room" : "Study time"}</span><button type="button" className="desk-icon-button" aria-label={immersive ? "Leave Focus Mode" : "Enter Focus Mode"} onClick={() => setImmersive(v => !v)}>{immersive ? <Minimize2 size={19} /> : <Maximize2 size={19} />}</button></div>
         <h2 id="focus-title">{chosenName || "Make room for one good session."}</h2>
+        <div className="focus-dial">
+          <svg className="focus-dial-art" viewBox="0 0 280 280" fill="none" aria-hidden="true">
+            <circle className="focus-dial-outline" cx="140" cy="140" r="137" />
+            <circle className="focus-dial-track" cx="140" cy="140" r="126" />
+            <circle className="focus-dial-progress" cx="140" cy="140" r="126" pathLength="100" strokeDasharray="100 100" strokeDashoffset={progress * 100} transform="rotate(-90 140 140)" />
+            {Array.from({ length: 12 }, (_, index) => <line className="focus-dial-tick" key={index} x1="140" y1="29" x2="140" y2={index % 3 === 0 ? 35 : 32} transform={`rotate(${index * 30} 140 140)`} />)}
+          </svg>
+          <div className="focus-dial-centre">
+            <span className="focus-dial-eyebrow">{ready ? "A FRESH START" : paused ? "TAKE YOUR TIME" : onBreak ? "BREATHE A LITTLE" : "ONE THING AT A TIME"}</span>
+            <div className="focus-clock" role="timer" aria-live="off" aria-label={`${ready ? "45:00" : clock(remaining)} remaining`}>{ready ? "45:00" : clock(remaining)}</div>
+            <span className="focus-dial-caption">{paused ? "Timer paused" : ready ? "Minutes of possibility" : onBreak ? "Break remaining" : "Study remaining"}</span>
+          </div>
+        </div>
         <p className="focus-status" role="status">{ready ? "Study saved. Start again when you’re ready." : running ? onBreak ? "Rest a little. Break time doesn’t count as studying." : "One small step, with your full attention." : paused ? "Take your time. Paused minutes won’t be counted." : "Choose a subject and settle in."}</p>
-        <div className="focus-clock" role="timer" aria-live="off" aria-label={`${ready ? "45:00" : clock(remaining)} remaining`}>{ready ? "45:00" : clock(remaining)}</div>
-        <div className="focus-track" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
         <div className="focus-choice"><label htmlFor="focus-subject">Your subject</label><select id="focus-subject" value={chosen} disabled={busy || !!active && !ready} onChange={event => setSelected(event.target.value)}>{!subjects.length && <option value="">{loading ? "Opening subjects…" : "Create a subject first"}</option>}{active && !subjects.some(s => s.id === active.subjectId) && !ready && <option value={active.subjectId}>{active.subjectName}</option>}{subjects.map(subject => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></div>
         <div className="focus-actions">
-          {!active || ready ? <button className="desk-primary" disabled={blocked || preview || !chosen} onClick={() => void command("start", chosen)}><Play size={18} fill="currentColor" />{busy ? "Starting…" : ready ? "Start next session" : "Start studying"}</button> : <button className="desk-primary" disabled={blocked} onClick={() => void command(paused ? "resume" : "pause")}>{paused ? <Play size={18} /> : <Pause size={18} />}{busy ? "Saving…" : paused ? "Resume" : "Pause"}</button>}
+          <div className="focus-primary-action">{!active || ready ? <button className="desk-primary" disabled={blocked || preview || !chosen} onClick={() => void command("start", chosen)}><Play size={18} fill="currentColor" />{busy ? "Starting…" : ready ? "Start next session" : "Start studying"}</button> : <button className="desk-primary" disabled={blocked} onClick={() => void command(paused ? "resume" : "pause")}>{paused ? <Play size={18} /> : <Pause size={18} />}{busy ? "Saving…" : paused ? "Resume" : "Pause"}</button>}</div>
+          {active && <div className="focus-secondary-actions">
           {active && <button className="desk-outline-button" disabled={blocked} onClick={() => void command("end")}><Square size={16} />End session</button>}
           {onBreak && !ready && <button className="desk-text-action" disabled={blocked} onClick={() => void command("skip-break")}><SkipForward size={17} />Skip break</button>}
+          </div>}
         </div>
         {!subjects.length && !loading && !preview && <Link className="desk-text-action" href={base + "/subjects"}>Add your first subject</Link>}
         <div className="focus-footer"><span>45 min study · 10 min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>

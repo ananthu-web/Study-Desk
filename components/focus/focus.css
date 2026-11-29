@@ -1,13 +1,24 @@
 .focus-card, .focus-summary, .focus-history { background: var(--desk-surface); border: 1px solid var(--line); border-radius: 28px; padding: 22px; }
-.focus-card { text-align: center; }
-.focus-card.is-break { background: var(--desk-sand); }
+.focus-card { --focus-accent: #597453; --focus-wash: color-mix(in srgb, var(--desk-sage) 60%, var(--desk-surface)); text-align: center; transition: background-color 180ms ease, border-color 180ms ease; }
+:root[data-theme="dark"] .focus-card { --focus-accent: #b4c49b; }
+.focus-card.is-break { --focus-accent: #94633d; --focus-wash: color-mix(in srgb, var(--desk-sand) 65%, var(--desk-surface)); background: color-mix(in srgb, var(--desk-sand) 25%, var(--desk-surface)); }
+:root[data-theme="dark"] .focus-card.is-break { --focus-accent: #d2b38a; }
 .focus-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.focus-phase { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 12px; font-weight: 600; }
-.focus-card h2 { font: 400 clamp(25px, 4vw, 38px)/1.2 var(--serif); letter-spacing: -.7px; margin: 24px 0 10px; overflow-wrap: anywhere; }
-.focus-status { color: var(--muted); font-size: 14px; line-height: 1.6; min-height: 44px; margin: 0 auto; max-width: 360px; }
-.focus-clock { font-size: clamp(66px, 17vw, 112px); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -5px; font-weight: 400; color: var(--ink); margin: 18px 0; }
-.focus-track { height: 5px; border-radius: 999px; background: var(--desk-soft); overflow: hidden; max-width: 380px; margin: 0 auto 28px; }
-.focus-track > span { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; transition: transform 200ms linear; }
+.focus-phase { display: inline-flex; align-items: center; gap: 7px; color: var(--focus-accent); background: var(--focus-wash); border: 1px solid color-mix(in srgb, var(--focus-accent) 18%, transparent); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 600; transition: background-color 180ms ease, color 180ms ease; }
+.focus-card h2 { font: 400 clamp(25px, 4vw, 38px)/1.2 var(--serif); letter-spacing: -.7px; margin: 22px 0 4px; overflow-wrap: anywhere; }
+.focus-dial { position: relative; width: min(100%, 310px); aspect-ratio: 1; margin: 20px auto 18px; display: grid; place-items: center; isolation: isolate; }
+.focus-dial::before { content: ""; position: absolute; inset: 15%; border-radius: 50%; background: radial-gradient(circle, var(--focus-wash), transparent 72%); z-index: -1; }
+.focus-dial-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.focus-dial-outline { stroke: var(--line); stroke-width: .7; }
+.focus-dial-track { stroke: var(--focus-wash); stroke-width: 5; }
+.focus-dial-progress { stroke: var(--focus-accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 800ms linear, stroke 180ms ease; }
+.focus-dial-tick { stroke: var(--focus-accent); stroke-width: 1; opacity: .38; }
+.focus-dial-centre { display: flex; flex-direction: column; align-items: center; width: 76%; gap: 12px; }
+.focus-dial-eyebrow { font-size: 9px; letter-spacing: 1.65px; color: var(--focus-accent); font-weight: 600; }
+.focus-clock { font-size: clamp(52px, 14vw, 84px); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -4px; font-weight: 400; color: var(--ink); margin: 0; }
+.focus-dial-caption { font-size: 12px; color: var(--muted); }
+.focus-card[data-state="paused"] .focus-dial-progress { opacity: .6; transition: none; }
+.focus-status { color: var(--muted); font-size: 13px; line-height: 1.6; min-height: 42px; margin: 0 auto 20px; max-width: 280px; }
 .focus-choice { max-width: 380px; margin: 0 auto 20px; text-align: left; }
 .focus-choice label, .focus-goal-form > label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .focus-choice { position: relative; }
@@ -15,8 +26,14 @@
 .focus-choice select { appearance: none; -webkit-appearance: none; padding-right: 44px !important; line-height: 1.35; }
 .focus-choice select:disabled { opacity: 1; -webkit-text-fill-color: var(--ink); }
 .focus-choice select, .focus-goal-form input { width: 100%; min-height: 48px; border-radius: 999px; background: var(--input); color: var(--ink); border: 1px solid var(--line); font-size: 16px; padding: 10px 16px; }
-.focus-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
-.focus-actions button { min-height: 48px; }
+.focus-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.focus-primary-action { width: 100%; max-width: 380px; }
+.focus-primary-action .desk-primary { justify-content: center; width: 100%; min-height: 52px; gap: 10px; font-size: 15px; box-shadow: 0 3px 0 color-mix(in srgb, var(--focus-accent) 12%, transparent); }
+.focus-card.is-break .focus-primary-action .desk-primary { background: #e7d5b7; color: #493824; }
+.focus-secondary-actions { display: flex; justify-content: center; align-items: center; gap: 6px 20px; flex-wrap: wrap; }
+.focus-secondary-actions .desk-outline-button { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); font-size: 12px; padding-inline: 8px; min-height: 44px; }
+.focus-secondary-actions .desk-outline-button:hover { color: var(--ink); background: var(--note); }
+.focus-secondary-actions .desk-text-action { min-height: 44px; font-size: 12px; }
 .focus-card button:disabled, .focus-goal-form button:disabled { opacity: .55; cursor: default; }
 .focus-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; font-size: 12px; color: var(--muted); }
 .focus-awake { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; font-size: 12px; margin-top: 14px; color: var(--muted); }
@@ -56,4 +73,8 @@
 .desk-app[data-focus-mode="true"] .focus-card { border: 0; box-shadow: none; background: transparent; }
 @media (min-width: 801px) { .focus-sheet { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important; align-items: start; } .focus-card { grid-row: span 2; padding: 30px; } .focus-sheet > .focus-hint, .focus-sheet > .focus-notice { grid-column: 1 / -1; } .desk-app[data-focus-mode="true"] .focus-sheet { grid-template-columns: minmax(0, 1fr) !important; } }
 @media (max-width: 360px) { .focus-card, .focus-summary, .focus-history { padding: 18px 14px; } .focus-clock { letter-spacing: -3px; } }
-@media (prefers-reduced-motion: reduce) { .focus-track > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .focus-dial-progress, .focus-card, .focus-phase { transition: none; } }
+
+@media (max-width: 360px) { .focus-dial-centre { gap: 9px; } .focus-dial-eyebrow { font-size: 8px; letter-spacing: 1.1px; } .focus-dial { margin-block: 16px; } }
+
+@media (max-width: 600px) { .focus-dial { width: min(100%, 250px); margin-block: 16px 14px; } .focus-clock { font-size: clamp(52px, 16vw, 68px); } }

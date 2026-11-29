@@ -452,3 +452,7 @@ Section-loading visual continuity: retain a green hero with heading placeholders
 ### Approved entry-screen surface (29 November 2026)
 
 Use the existing green edge to edge on welcome, login and signup, without the outer cream surround or inset green card border. Keep floating logo/theme capsules, all accepted copy and artwork, readable capsule inputs, safe areas, and responsive content widths. Retain cream reading surfaces inside the study app. See `docs/login-frontend-blueprint.md`.
+
+### Sample views during development
+
+Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views during development and design review. Before client handover, remove the inline sample switches and fixture content from the delivered app, verify that new accounts start empty, and use a separate demo account only if the handover needs one. No separate sample account has been provisioned.
