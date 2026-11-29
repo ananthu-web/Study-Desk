@@ -85,3 +85,7 @@ Planner integration supersedes its earlier placeholder boundary: Home now reads 
 ## Keyboard and the floating navigation
 
 On phones, focusing a text field, textarea, picker or editable area adds `is-typing` to the app shell and the floating navigation bubbles fade and slide away (about 160ms, none for reduced motion). Leaving the field, or moving to a button or checkbox, brings them back. This was added after a real iPhone showed the bubbles covering the Save and Cancel buttons of the Settings name form while the keyboard was open. Browser-verified with simulated focus; the physical iPhone result still needs confirming.
+
+## Cross-page consistency audit
+
+All six authenticated pages (Home, Subjects, Focus, Planner, Calendar, Settings) were audited together on a 390px phone with seeded data in light and dark: every page shares the green hero with kicker and serif heading (34px), the rounded cream/charcoal sheet, paper cards, capsule controls and subject colours. No interactive control was under 44px and no form field under 16px. Corrections made: the Calendar's hard-coded gold became the shared `--deadline` (sand edge) token; clay text failed 4.5:1 in light mode, so text uses the new `--clay-text`; 9–10px labels (Planner and Calendar date kickers, Focus dial eyebrow, footer, summary note, month badge) were raised to the 11–12px floor. Contrast was verified from the real token pairs because automatic measurement is unreliable over tinted washes. A physical iPhone review is still outstanding.

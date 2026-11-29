@@ -6,7 +6,7 @@
 .plan-tabs button { min-height: 44px; min-width: 0; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font-size: 14px; }
 .plan-tabs button[aria-pressed="true"] { background: var(--desk-sage); color: var(--accent); border-color: var(--line); font-weight: 600; }
 .plan-date-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 0; }
-.plan-date-heading .desk-kicker { font-size: 9px; }
+.plan-date-heading .desk-kicker { font-size: 11px; }
 .plan-date-heading h2 { font-family: var(--serif); font-size: clamp(25px, 3vw, 36px); font-weight: 400; line-height: 1.2; letter-spacing: -.8px; margin: 8px 0 0; }
 .plan-period { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .plan-period button { display: grid; place-items: center; border: 1px solid var(--line); background: var(--desk-surface); color: var(--ink); border-radius: 999px; min-width: 44px; min-height: 44px; font-size: 12px; padding: 8px; }
@@ -24,8 +24,8 @@
 .plan-completion-ring b { font-size: 12px; }
 .plan-summary-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-top: 16px; font-size: 12px; color: var(--muted); }
 .plan-summary-footer > span { display: inline-flex; align-items: center; gap: 5px; }
-.plan-summary-footer .plan-summary-overdue { color: var(--clay); }
-.plan-summary-note { font-size: 11px; line-height: 1.7; color: var(--muted); margin: 10px 0 0; }
+.plan-summary-footer .plan-summary-overdue { color: var(--clay-text); }
+.plan-summary-note { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 10px 0 0; }
 .plan-feedback { color: var(--accent); font-size: 14px; }
 .plan-feedback:not(:empty) { padding-block: 10px; }
 .plan-notice { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 14px 18px; border: 1px solid var(--line); background: var(--desk-surface); border-radius: 18px; font-size: 14px; margin-block: 16px; }

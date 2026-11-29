@@ -12,6 +12,7 @@
   --fab-ink: #f2f0df;
   --ring-track: #00000012;
   --row-sage: #e5eadf; --row-sand: #f0e8d6; --row-clay: #f2e1d6;
+  --clay-text: #9c4a2b; /* clay as readable text (4.5:1+ on paper and the clay row) */
 }
 :root[data-theme="dark"] .desk-app {
   --hero: #2d6049;
@@ -22,6 +23,7 @@
   --fab-ink: #1c2a22;
   --ring-track: #ffffff1c;
   --row-sage: #2f3d33; --row-sand: #3a372e; --row-clay: #3d322c;
+  --clay-text: #d98a63;
 }
 
 /* ---------- Hero (colour zone) ---------- */
@@ -325,7 +327,7 @@
   .desk-app .subject-card-meta { gap: 4px; margin-inline: 12px; }
   .desk-app .subject-card-meta > span { display: block; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
   .desk-app .subject-card-meta > span > svg { display: inline; vertical-align: middle; margin-right: 4px; }
-  .desk-app .subject-card-label { padding: 4px 12px 12px; font-size: 10px; letter-spacing: .06em; }
+  .desk-app .subject-card-label { padding: 4px 12px 12px; font-size: 11px; letter-spacing: .06em; }
   .desk-app .subject-add-card { min-width: 0; min-height: 184px; padding: 18px 12px; }
   .desk-app .subject-add-card > strong { font-size: 22px; line-height: 1.25; }
 }
@@ -436,7 +438,7 @@
 .desk-app .desk-upcoming-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
 .desk-app .desk-upcoming-dot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .desk-app .desk-upcoming-dot.is-exam { background: var(--clay); }
-.desk-app .desk-upcoming-dot.is-deadline { background: #c79a3e; }
+.desk-app .desk-upcoming-dot.is-deadline { background: var(--deadline); }
 .desk-app .desk-upcoming-title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .desk-app .desk-upcoming-when { flex-shrink: 0; color: var(--muted); font-size: 13px; }
 
@@ -446,3 +448,13 @@
   .desk-app.is-typing .desk-bottom-nav { opacity: 0; visibility: hidden; transform: translateY(20px); pointer-events: none; transition: opacity .16s ease-out, transform .16s ease-out, visibility 0s .16s; }
 }
 @media (prefers-reduced-motion: reduce) { .desk-app .desk-bottom-nav, .desk-app.is-typing .desk-bottom-nav { transition: none; } }
+
+/* Deadline colour reuses the sand subject edge so Calendar and Home stay on the palette. */
+.desk-app { --deadline: #a28c62; }
+:root[data-theme="dark"] .desk-app { --deadline: #baa375; }
+
+/* Small-text floor: sentences at least 12px, uppercase micro-labels at least 11px. */
+.desk-app .desk-footer { font-size: 12px; }
+.desk-app .desk-count { font-size: 12px; }
+.desk-app .desk-deadline-date { font-size: 11px; }
+@media (max-width: 800px) { .desk-app .desk-footer { font-size: 12px; } }

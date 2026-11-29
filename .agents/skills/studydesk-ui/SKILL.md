@@ -41,6 +41,8 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - Retain `--serif` for editorial headings, with selective italic emphasis. Body text and controls use the readable existing sans-serif stack. Do not make all text thin, italic or bold.
 - Body copy is generally 15–16px; form input text stays 16px on phones. Labels/buttons have enough weight to identify actions. Helper text can be smaller but must remain readable and have sufficient contrast.
 - Keep capsule inputs, primary buttons and established rounded controls. Avoid square-looking native selects: preserve the native picker with a styled, rounded trigger when needed, including Safari.
+- Text floor: sentences and helper text at least 12px, uppercase micro-labels (kickers, type chips) at least 11px. Never go below that to make something fit.
+- Colour contrast: normal text needs 4.5:1. Use `--clay-text` (not `--clay`) when clay/terracotta colours text; `--clay` is for icons, edges and dots. Calendar deadlines use `--deadline` (the sand subject edge). Do not hard-code new hex colours in section CSS.
 - Use at least 44px touch targets. The Edit daily goal capsule is at least 48px high. Keep visible keyboard focus, native semantics, labels and meaningful disabled states.
 - Use the shared `StudyBook` open-book mark with its page lines consistently in branding, loading and related app artwork. Preserve its established size inside the logo capsule.
 - Make action affordances explicit. For example, “Edit daily goal” has a pencil, soft sage background, visible border, saved value on the right and a chevron that turns when expanded. Information-only rows should not resemble unexplained actions.
