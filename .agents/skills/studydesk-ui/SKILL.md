@@ -90,7 +90,7 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - Include honest empty, populated, loading, offline, validation, failure, success and recovery states. Do not show false zero totals or claim a failed/offline action was saved.
 - Transient success notices generally use the accepted four-second duration. Errors remain understandable and actionable.
 - Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views **during development**. The user deferred removing them until client handover. Do not create a separate sample account or remove the switches without a new request. New real accounts still start empty; sample interactions must not alter real account data.
-- Calendar saves real events, but Home's agenda does not show them yet. Do not present an illustrative exam or inactive control on Home as a working saved feature.
+- Home's Coming up shows real saved Calendar events on Your desk; the labelled sample exam appears only on the Sample desk. Do not present an illustrative exam or inactive control as a working saved feature.
 
 ## Workflow and verification
 

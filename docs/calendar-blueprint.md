@@ -23,4 +23,8 @@ Home's look: green header, paper month card with a sage/sand/clay summary (exams
 
 Type-check passed. Against a disposable local MongoDB: 24 API checks passed (create, idempotent retry, validation, range and six-week limit, ordering, edit, stale edit/delete conflicts, delete, untrusted origin, signed-out 401, subject link and detach on subject delete). In Chrome at 390px, a signed-in account added an event through the form; the notice, dot, summary and day list updated with no horizontal overflow; light and dark previews checked. The disposable database and account were removed afterwards.
 
-Not yet done: physical iPhone review, desktop and 320px review, and Home's "Coming up" strip using `scope=upcoming`.
+## Home's Coming up
+
+On Your desk, Home's "Coming up" reads `scope=upcoming`: the next event as the main block (type, title, subject, countdown, date and time, subject art) and up to two later events as quiet rows. It refreshes when events change. Loading, error and empty states are honest; the Sample desk keeps its labelled example. Checked in Chrome at 390px with seeded events on a disposable database, which was then removed.
+
+Not yet done: physical iPhone review and desktop and 320px review.

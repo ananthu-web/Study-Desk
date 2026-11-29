@@ -430,3 +430,12 @@
   .desk-main > .desk-sheet,
   .desk-main > .subject-workspace-hero { animation: none !important; }
 }
+
+/* Home: later events under the next one. */
+.desk-app .desk-upcoming-list { display: grid; gap: 4px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.desk-app .desk-upcoming-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+.desk-app .desk-upcoming-dot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.desk-app .desk-upcoming-dot.is-exam { background: var(--clay); }
+.desk-app .desk-upcoming-dot.is-deadline { background: #c79a3e; }
+.desk-app .desk-upcoming-title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.desk-app .desk-upcoming-when { flex-shrink: 0; color: var(--muted); font-size: 12px; }

@@ -57,3 +57,26 @@ export function useEvents(from: string, to: string, preview = false) {
     remove: (event: CalEvent) => change("DELETE", event, { version: event.version }),
   };
 }
+export function useUpcomingEvents(timezone: string, disabled = false) {
+  const router = useRouter(), [events, setEvents] = useState<CalEvent[]>([]), [loading, setLoading] = useState(!disabled), [error, setError] = useState(false);
+  const sequence = useRef(0), alive = useRef(true), controller = useRef<AbortController | null>(null);
+  const load = useCallback(async () => {
+    if (disabled || !alive.current) return;
+    const seq = ++sequence.current; controller.current?.abort(); const read = new AbortController(); controller.current = read;
+    try {
+      const page = await request(`/api/events?${new URLSearchParams({ scope: "upcoming", timezone })}`, "GET", undefined, read.signal) as EventPage;
+      if (alive.current && seq === sequence.current) { setEvents(page.events); setError(false); }
+    } catch (failure) {
+      if (failure instanceof EventError && failure.status === 401) router.replace("/");
+      if (alive.current && seq === sequence.current) setError(true);
+    } finally { if (alive.current && seq === sequence.current) setLoading(false); }
+  }, [timezone, disabled, router]);
+  useEffect(() => {
+    alive.current = true; void load();
+    const sync = () => { if (document.visibilityState === "visible" && navigator.onLine) void load(); };
+    document.addEventListener("visibilitychange", sync); window.addEventListener("online", sync); window.addEventListener("studydesk-events-change", sync); window.addEventListener("studydesk-subjects-change", sync);
+    const channel = typeof BroadcastChannel !== "undefined" && !disabled ? new BroadcastChannel("studydesk-events") : null; if (channel) channel.onmessage = sync;
+    return () => { alive.current = false; sequence.current++; controller.current?.abort(); channel?.close(); document.removeEventListener("visibilitychange", sync); window.removeEventListener("online", sync); window.removeEventListener("studydesk-events-change", sync); window.removeEventListener("studydesk-subjects-change", sync); };
+  }, [load, disabled]);
+  return { events, loading, error };
+}

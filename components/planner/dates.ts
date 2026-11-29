@@ -25,3 +25,6 @@ export function moveAnchor(view: PlannerView, anchor: string, direction: number)
 export function dayLabel(day: string, options: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }) {
   return new Intl.DateTimeFormat(undefined, { ...options, timeZone: "UTC" }).format(new Date(day + "T12:00:00Z"));
 }
+export function dayDistance(from: string, to: string) {
+  return Math.round((Date.parse(to + "T12:00:00Z") - Date.parse(from + "T12:00:00Z")) / 86400000);
+}
