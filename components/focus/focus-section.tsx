@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
-import { Pause, Play, Square, SkipForward, Maximize2, Minimize2, RotateCw, Coffee, Timer, Target, Settings2, ChevronDown } from "lucide-react";
+import { Pause, Play, Square, SkipForward, Maximize2, Minimize2, RotateCw, Coffee, Timer, Target, Pencil, ChevronDown } from "lucide-react";
 import { StudyBook } from "@/components/study-book";
 import { PageHero } from "@/components/dashboard/page-hero";
 import { exampleSubjects } from "@/components/subjects/subject-data";
@@ -96,7 +96,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
           <span className="desk-ring focus-day-ring" style={{ "--p": dailyPercent } as CSSProperties} role="progressbar" aria-label="Daily study goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={summaryReady ? dailyPercent : undefined} aria-valuetext={summaryReady ? `${timeLabel(totalSeconds)} of ${timeLabel(target * 60)}` : "Progress not available yet"}><b>{summaryReady ? `${dailyPercent}%` : "—"}</b></span>
           <p>{!summaryReady ? "Your saved study time will appear here." : Math.max(0, target * 60 - totalSeconds) ? `${timeLabel(Math.max(0, target * 60 - totalSeconds))} of possibility ahead.` : "Daily goal reached. A little progress, saved."}</p>
         </div>
-        <details className="focus-goal-editor"><summary><Settings2 size={16} aria-hidden="true" /><span>Daily goal</span><small>{timeLabel(target * 60)}</small><ChevronDown size={15} aria-hidden="true" /></summary>
+        <details className="focus-goal-editor"><summary><Pencil size={16} aria-hidden="true" /><span>Edit daily goal</span><small>{timeLabel(target * 60)}</small><ChevronDown size={15} aria-hidden="true" /></summary>
           <form className="focus-goal-form" onSubmit={async event => { event.preventDefault(); const value = Number(goal); if (!Number.isInteger(value) || value < 15 || value > 720) { setGoalError("Use 15–720 whole minutes."); return; } setGoalError(""); if (!await saveGoal(value)) setGoalError("Your goal couldn’t save. Check your connection and try again."); }}><label htmlFor="focus-goal">Daily goal <span>(minutes)</span></label><div><input id="focus-goal" type="number" min="15" max="720" step="1" inputMode="numeric" value={goal} onChange={e => setGoal(e.target.value)} disabled={preview || busy} /><button className="desk-outline-button" disabled={preview || busy || loading || !data}>{busy ? "Saving…" : "Save goal"}</button></div>{goalError && <p role="alert">{goalError}</p>}</form>
         </details>
         <div className="focus-subject-progress">{subjectProgress.length > 0 && <h3>One subject at a time.</h3>}{subjectProgress.map(subject => {
