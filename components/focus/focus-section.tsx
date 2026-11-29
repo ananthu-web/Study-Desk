@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
-import { Pause, Play, Square, SkipForward, Maximize2, Minimize2, RotateCw, Coffee, Timer } from "lucide-react";
+import { Pause, Play, Square, SkipForward, Maximize2, Minimize2, RotateCw, Coffee, Timer, Target, Settings2, ChevronDown } from "lucide-react";
+import { StudyBook } from "@/components/study-book";
 import { PageHero } from "@/components/dashboard/page-hero";
 import { exampleSubjects } from "@/components/subjects/subject-data";
 import { useFocus } from "./focus-provider";
@@ -52,6 +53,8 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
   const chosen = active && !ready ? active.subjectId : selected;
   const chosenName = active && !ready ? active.subjectName : subjects.find(s => s.id === chosen)?.name;
   const blocked = busy || (!preview && (loading || !data || !!error));
+  const summaryReady = preview || !!data, dailyPercent = Math.min(100, Math.round(totalSeconds / (target * 60) * 100));
+  const subjectProgress = data?.today.subjects || (preview ? exampleSubjects.map(subject => ({ subjectId: subject.id, name: subject.name, seconds: 0, goalMinutes: subject.goal })) : []);
   return <>
     <div className="focus-hero"><PageHero><div className="desk-heading"><div><p className="desk-kicker">ONE THING AT A TIME</p><h1>Find your focus.</h1><p>A little space. One subject. Your next 45 minutes.</p></div></div></PageHero></div>
     <div className="desk-sheet focus-sheet">
@@ -86,10 +89,31 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
         <div className="focus-footer"><span>45 min study · 10 min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>
         <label className="focus-awake"><input type="checkbox" checked={awake} onChange={e => { setAwake(e.target.checked); setWakeError(""); }} />Keep screen awake when supported</label>{wakeError && <p className="focus-hint">{wakeError}</p>}
       </section>
-      <section className="focus-secondary focus-summary" aria-labelledby="focus-progress"><div className="desk-section-heading"><div><p className="desk-kicker">SMALL STEPS, SAVED</p><h2 id="focus-progress">Your day, so far.</h2></div><strong>{timeLabel(totalSeconds)}</strong></div><p>{Math.max(0, target * 60 - totalSeconds) ? `${timeLabel(Math.max(0, target * 60 - totalSeconds))} remaining of your ${timeLabel(target * 60)} goal.` : "Your daily goal is reached. Every extra minute is a bonus."}</p><progress aria-label="Daily study goal" value={Math.min(totalSeconds, target * 60)} max={target * 60} /><form className="focus-goal-form" onSubmit={async event => { event.preventDefault(); const value = Number(goal); if (!Number.isInteger(value) || value < 15 || value > 720) { setGoalError("Use 15–720 whole minutes."); return; } setGoalError(""); await saveGoal(value); }}><label htmlFor="focus-goal">Daily goal <span>(minutes)</span></label><div><input id="focus-goal" type="number" min="15" max="720" step="1" inputMode="numeric" value={goal} onChange={e => setGoal(e.target.value)} disabled={preview || busy} /><button className="desk-outline-button" disabled={preview || blocked}>Save goal</button></div>{goalError && <p role="alert">{goalError}</p>}</form><p className="focus-hint">Your day follows {data?.settings.timezone || "your device timezone"}. Only study time counts.</p>
-        <div className="focus-subject-progress">{data?.today.subjects.map(subject => <div key={subject.subjectId}><span>{subject.name}</span><strong>{timeLabel(subject.seconds)}{subject.goalMinutes ? ` / ${timeLabel(subject.goalMinutes * 60)}` : ""}</strong></div>)}</div>
+      <section className="focus-secondary focus-summary" aria-labelledby="focus-progress">
+        <div className="desk-section-heading"><div><p className="desk-kicker">SMALL STEPS, SAVED</p><h2 id="focus-progress">Your day, so far.</h2></div><span className="focus-today-label">Today</span></div>
+        <div className="focus-day-total">
+          <div className="focus-day-reading"><span><Target size={14} aria-hidden="true" />Study time</span><strong>{summaryReady ? timeLabel(totalSeconds) : "—"}</strong><small>{summaryReady ? `of your ${timeLabel(target * 60)} daily goal` : error ? "Progress couldn’t sync" : "Opening your progress…"}</small></div>
+          <span className="desk-ring focus-day-ring" style={{ "--p": dailyPercent } as CSSProperties} role="progressbar" aria-label="Daily study goal" aria-valuemin={0} aria-valuemax={100} aria-valuenow={summaryReady ? dailyPercent : undefined} aria-valuetext={summaryReady ? `${timeLabel(totalSeconds)} of ${timeLabel(target * 60)}` : "Progress not available yet"}><b>{summaryReady ? `${dailyPercent}%` : "—"}</b></span>
+          <p>{!summaryReady ? "Your saved study time will appear here." : Math.max(0, target * 60 - totalSeconds) ? `${timeLabel(Math.max(0, target * 60 - totalSeconds))} of possibility ahead.` : "Daily goal reached. A little progress, saved."}</p>
+        </div>
+        <details className="focus-goal-editor"><summary><Settings2 size={16} aria-hidden="true" /><span>Daily goal</span><small>{timeLabel(target * 60)}</small><ChevronDown size={15} aria-hidden="true" /></summary>
+          <form className="focus-goal-form" onSubmit={async event => { event.preventDefault(); const value = Number(goal); if (!Number.isInteger(value) || value < 15 || value > 720) { setGoalError("Use 15–720 whole minutes."); return; } setGoalError(""); if (!await saveGoal(value)) setGoalError("Your goal couldn’t save. Check your connection and try again."); }}><label htmlFor="focus-goal">Daily goal <span>(minutes)</span></label><div><input id="focus-goal" type="number" min="15" max="720" step="1" inputMode="numeric" value={goal} onChange={e => setGoal(e.target.value)} disabled={preview || busy} /><button className="desk-outline-button" disabled={preview || busy || loading || !data}>{busy ? "Saving…" : "Save goal"}</button></div>{goalError && <p role="alert">{goalError}</p>}</form>
+        </details>
+        <div className="focus-subject-progress">{subjectProgress.length > 0 && <h3>One subject at a time.</h3>}{subjectProgress.map(subject => {
+          const colour = subjects.find(item => item.id === subject.subjectId)?.colour;
+          return <div className={`focus-subject-row${colour ? ` subject-colour-${colour}` : ""}`} key={subject.subjectId}>
+            <span className="focus-subject-symbol"><StudyBook size={19} aria-hidden="true" /></span><span className="focus-subject-copy"><strong>{subject.name}</strong><small>{subject.goalMinutes ? `${timeLabel(subject.goalMinutes * 60)} daily intention` : "At your own pace"}</small></span><b>{timeLabel(subject.seconds)}</b>
+            {subject.goalMinutes && <progress className="focus-subject-track" aria-label={`${subject.name} daily goal`} value={Math.min(subject.seconds, subject.goalMinutes * 60)} max={subject.goalMinutes * 60} />}
+          </div>;
+        })}</div>
+        <p className="focus-hint focus-day-timezone">Your day follows {data?.settings.timezone || "your device timezone"}. Only study time counts.</p>
       </section>
-      <section className="focus-secondary focus-history"><div className="desk-section-heading"><h2>Recent focus.</h2></div>{!data?.recent.length ? <p>Your first focused minute starts here.</p> : <ul>{data.recent.map(item => <li key={item.id}><span><strong>{item.name}</strong><small>{new Date(item.startedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · {item.status === "running" ? "In progress" : item.status === "paused" ? "Paused" : "Saved"}</small></span><b>{timeLabel(item.seconds)}</b></li>)}</ul>}</section>
+      <section className="focus-secondary focus-history" aria-labelledby="focus-history-title"><div className="desk-section-heading"><div><p className="desk-kicker">A LITTLE PROGRESS, KEPT</p><h2 id="focus-history-title">Recent focus.</h2></div><span className="focus-history-mark"><Timer size={17} aria-hidden="true" /></span></div>
+        {!data?.recent.length ? <div className="focus-history-empty"><span><StudyBook size={25} aria-hidden="true" /></span><p>{!summaryReady ? error ? "Reconnect to open your saved sessions." : "Opening your saved sessions…" : "Your first focused minute starts here."}</p></div> : <ul>{data.recent.map(item => {
+          const colour = subjects.find(subject => subject.name === item.name)?.colour;
+          return <li key={item.id} className={colour ? `subject-colour-${colour}` : undefined}><span className="focus-history-symbol"><StudyBook size={17} aria-hidden="true" /></span><span className="focus-history-copy"><strong>{item.name}</strong><small>{new Date(item.startedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · {item.status === "running" ? "In progress" : item.status === "paused" ? "Paused" : "Saved"}</small></span><b>{timeLabel(item.seconds)}</b></li>;
+        })}</ul>}
+      </section>
       <p className="focus-secondary focus-hint">Your saved timer follows its timestamps when you lock your phone or leave the app. Background alarms aren’t supported; reopen StudyDesk to see the current phase. A new study block always needs your tap.</p>
     </div>
   </>;
