@@ -74,10 +74,29 @@ async function sweep(userId: string, subjectId: string) {
   const cleanup = await db.collection("storage_cleanup").find({ userId, after: { $lt: new Date() } }).limit(10).toArray();
   for (const item of cleanup) { await removeFile(item.key, item.keepVersion); await db.collection("storage_cleanup").deleteOne({ _id: item._id, userId }); }
 }
+// Recover legacy root materials without copying objects or changing quota reservations.
+async function organiseRootMaterials(userId: string, subjectId: string) {
+  const db = await database();
+  if (!await db.collection("resources").findOne({ userId, subjectId, folderId: null }, { projection: { _id: 1 } })) return;
+  await locked(userId, subjectId, async (db, session) => {
+    if (!await db.collection("resources").findOne({ userId, subjectId, folderId: null }, { session })) return;
+    const folders = await db.collection<FolderRecord>("folders").find({ userId, subjectId, parentId: null }, { session }).toArray();
+    let general = folders.find(folder => folder.normalisedName === "general" && !folder.deleting);
+    if (!general) {
+      let name = "General", suffix = 2;
+      while (folders.some(folder => folder.normalisedName === name.toLowerCase())) name = `General (${suffix++})`;
+      general = { _id: new ObjectId(), userId, subjectId, parentId: null, name, normalisedName: name.toLowerCase() };
+      // Recovery may add one folder above the normal cap; existing materials must remain accessible.
+      await db.collection<FolderRecord>("folders").insertOne(general, { session });
+    }
+    await db.collection("resources").updateMany({ userId, subjectId, folderId: null }, { $set: { folderId: String(general._id) } }, { session });
+  });
+}
 export async function workspace(userId: string, subjectId: string, folderId: string | null): Promise<WorkspaceData> {
   await getSubject(userId, subjectId); const db = await database();
   // Housekeeping is best-effort; reserved bytes remain charged until cleanup actually succeeds.
   await sweep(userId, subjectId).catch(() => undefined);
+  await organiseRootMaterials(userId, subjectId);
   await folderExists(db, userId, subjectId, folderId);
   const folders = await db.collection<FolderRecord>("folders").find({ userId, subjectId }).sort({ name: 1 }).toArray();
   const resources = await db.collection<ResourceRecord>("resources").find({ userId, subjectId, folderId }).sort({ title: 1 }).toArray();
@@ -125,6 +144,7 @@ export async function deleteFolder(userId: string, subjectId: string, folderId: 
 export async function saveResource(userId: string, subjectId: string, resourceId: string | null, input: unknown) {
   const value = fields(input, resourceId ? ["title", "folderId", "url"] : ["title", "folderId", "url", "size", "type"]);
   const title = text(value.title, 120, "resource title"), folderId = nullableId(value.folderId);
+  if (!folderId) fail(400, "FOLDER_REQUIRED", "Open or create a folder before adding PDFs or links.");
   return locked(userId, subjectId, async (db, session) => {
     await folderExists(db, userId, subjectId, folderId, session);
     const old = resourceId ? await db.collection<ResourceRecord>("resources").findOne({ _id: id(resourceId), userId, subjectId }, { session }) : null;
@@ -141,6 +161,7 @@ export async function saveResource(userId: string, subjectId: string, resourceId
     const size = type === "pdf" ? value.size : 0;
     if (typeof size !== "number" || !Number.isInteger(size) || size < (type === "pdf" ? 8 : 0) || size > MAX_FILE) fail(400, "FILE_SIZE", "Choose a PDF up to 20 MB.");
     if (type === "pdf") {
+      ensureStorage();
       await db.collection<UsageRecord>("storage_usage").updateOne({ _id: userId }, { $setOnInsert: { bytes: 0 } }, { upsert: true, session });
       const reserved = await db.collection<UsageRecord>("storage_usage").findOneAndUpdate({ _id: userId, bytes: { $lte: QUOTA - size } }, { $inc: { bytes: size } }, { session });
       if (!reserved) fail(413, "STORAGE_FULL", "Your 100 MB file allowance is full. Delete a PDF to make room.");
@@ -152,7 +173,6 @@ export async function saveResource(userId: string, subjectId: string, resourceId
   });
 }
 export async function createMaterial(userId: string, subjectId: string, input: unknown) {
-  if (input && typeof input === "object" && "type" in input && input.type === "pdf") ensureStorage();
   const record = await saveResource(userId, subjectId, null, input);
   try { return { resource: resourceDto(record), ...(record.key ? { uploadUrl: await uploadUrl(record.key, record.size) } : {}) }; }
   catch (error) { await deleteResource(userId, subjectId, String(record._id)).catch(() => undefined); throw error; }
@@ -163,6 +183,8 @@ async function ownedResource(userId: string, subjectId: string, resourceId: stri
   if (!value) fail(404, "NOT_FOUND", "This material is no longer available."); return value;
 }
 export async function finishUpload(userId: string, subjectId: string, resourceId: string) {
+  await getSubject(userId, subjectId);
+  await organiseRootMaterials(userId, subjectId);
   const value = await ownedResource(userId, subjectId, resourceId);
   if (value.status === "ready") return resourceDto(value);
   if (value.status !== "uploading" || !value.key) fail(409, "UPLOAD_STATE", "This upload can’t be completed. Remove it and try again.");

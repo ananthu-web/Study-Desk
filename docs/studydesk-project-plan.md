@@ -183,7 +183,7 @@ Design first-use and populated states. Label fixture data during development. Co
 
 **Goal:** Organise and retrieve everything needed for a subject.
 
-Implemented: saved subject CRUD; nested folders with rename/move/recursive deletion; private B2 PDF upload/progress/cancel; PDF reader with pages/zoom/download; HTTPS links; resource rename/move/delete; automatically saved subject notes with draft recovery and conflict handling; private file access and cleanup.
+Implemented: saved subject CRUD; folders-only subject roots (PDFs and links belong inside folders, legacy root materials move safely into General); nested folders with rename/move/recursive deletion; private B2 PDF upload/progress/cancel; PDF reader with pages/zoom/download; HTTPS links; resource rename/move/delete; automatically saved subject notes with draft recovery and conflict handling; private file access and cleanup.
 
 Use the accepted mobile-first desk styling, shared book mark, readable controls, and quiet study surfaces. Preserve scroll for Materials/Notes and folder navigation. Samples remain clearly separate from saved data.
 

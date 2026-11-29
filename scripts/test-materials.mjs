@@ -19,6 +19,7 @@ try {
  const subjectA=(await json(a,"/api/subjects","POST",{name:"Full subject",description:"",colour:"sage",goal:45},201)).subject;
  const subjectB=(await json(b,"/api/subjects","POST",{name:"Quota subject",description:"",colour:"sand",goal:null},201)).subject;
  const root=`/api/subjects/${subjectA.id}`, other=`/api/subjects/${subjectB.id}`;
+ const quotaFolder=(await json(b,other+"/folders","POST",{name:"Quota files",parentId:null},201)).folder;
  assert.equal((await guest.request(root+"/workspace")).status,401);assert.equal((await b.request(root+"/workspace")).status,404);
  const folder=(await json(a,root+"/folders","POST",{name:"Chapter one",parentId:null},201)).folder;
  assert.equal((await a.request(root+"/folders","POST",{name:"CHAPTER ONE",parentId:null})).status,409);
@@ -29,9 +30,9 @@ try {
  let parent=child.id;for(let depth=3;depth<=5;depth++)parent=(await json(a,root+"/folders","POST",{name:`Level ${depth}`,parentId:parent},201)).folder.id;
  assert.equal((await a.request(root+"/folders","POST",{name:"Too deep",parentId:parent})).status,400);
  const link=(await json(a,root+"/resources","POST",{type:"link",title:"Class recording",url:"https://example.com/class",folderId:child.id},201)).resource;
- assert.equal((await a.request(root+"/resources","POST",{type:"link",title:"Unsafe",url:"javascript:alert(1)",folderId:null})).status,400);
- await json(a,root+`/resources/${link.id}`,"PATCH",{title:"Renamed class",url:"https://example.com/revision",folderId:null});
- let workspace=await json(a,root+"/workspace");assert.equal(workspace.resources[0].title,"Renamed class");assert.ok(!("key" in workspace.resources[0]));
+ assert.equal((await a.request(root+"/resources","POST",{type:"link",title:"Unsafe",url:"javascript:alert(1)",folderId:folder.id})).status,400);
+ await json(a,root+`/resources/${link.id}`,"PATCH",{title:"Renamed class",url:"https://example.com/revision",folderId:folder.id});
+ let workspace=await json(a,root+`/workspace?folder=${folder.id}`);assert.equal(workspace.resources[0].title,"Renamed class");assert.ok(!("key" in workspace.resources[0]));
  let note=(await json(a,root+"/note")).note;assert.equal(note.version,0);note=(await json(a,root+"/note","PUT",{body:"Remember this idea.",version:0})).note;assert.equal(note.version,1);
  assert.equal((await a.request(root+"/note","PUT",{body:"Stale",version:0})).status,409);assert.equal((await b.request(root+"/note")).status,404);assert.equal((await a.request(root+"/note","PUT",{body:"x".repeat(20001),version:1})).status,400);
  const pdf=Buffer.from("%PDF-1.4\n% Test object for header validation\n%%EOF\n");
@@ -52,11 +53,11 @@ try {
  const publicUrl=new URL(file.url);publicUrl.search="";assert.ok([401,403].includes((await fetch(publicUrl)).status),"PDF must not be public");
  const download=await json(a,root+`/resources/${ticket.resource.id}/file?download=1`);assert.match((await fetch(download.url)).headers.get("content-disposition"),/attachment/);
  await json(a,root+`/resources/${ticket.resource.id}`,"PATCH",{title:"Renamed PDF",folderId:folder.id});
- const invalid=await json(a,root+"/resources","POST",{type:"pdf",title:"Not a PDF",size:16,folderId:null},201);keys.add(`studydesk/${users[0].id}/${invalid.resource.id}.pdf`);assert.ok((await fetch(invalid.uploadUrl,{method:"PUT",headers:{"Content-Type":"application/pdf"},body:Buffer.from("not-a-pdf-123456")})).ok);assert.equal((await a.request(root+`/resources/${invalid.resource.id}/complete`,"POST")).status,400);await json(a,root+`/resources/${invalid.resource.id}`,"DELETE");
+ const invalid=await json(a,root+"/resources","POST",{type:"pdf",title:"Not a PDF",size:16,folderId:folder.id},201);keys.add(`studydesk/${users[0].id}/${invalid.resource.id}.pdf`);assert.ok((await fetch(invalid.uploadUrl,{method:"PUT",headers:{"Content-Type":"application/pdf"},body:Buffer.from("not-a-pdf-123456")})).ok);assert.equal((await a.request(root+`/resources/${invalid.resource.id}/complete`,"POST")).status,400);await json(a,root+`/resources/${invalid.resource.id}`,"DELETE");
  // Reserve quotas without uploading large files, then release every reservation.
- const pending=[];for(let i=0;i<5;i++){const value=await json(b,other+"/resources","POST",{type:"pdf",title:`Reservation ${i}`,size:20*1024*1024,folderId:null},201);pending.push(value.resource.id);keys.add(`studydesk/${users[1].id}/${value.resource.id}.pdf`)}
- assert.equal((await b.request(other+"/resources","POST",{type:"pdf",title:"Over quota",size:10,folderId:null})).status,413);for(const resource of pending)await json(b,other+`/resources/${resource}`,"DELETE");assert.equal((await json(b,other+"/workspace")).usedBytes,0);
- await json(a,root+`/folders/${folder.id}`,"DELETE");workspace=await json(a,root+"/workspace");assert.equal(workspace.folders.length,0);assert.equal(workspace.usedBytes,0);assert.equal(workspace.resources.length,1); // root link remains
+ const pending=[];for(let i=0;i<5;i++){const value=await json(b,other+"/resources","POST",{type:"pdf",title:`Reservation ${i}`,size:20*1024*1024,folderId:quotaFolder.id},201);pending.push(value.resource.id);keys.add(`studydesk/${users[1].id}/${value.resource.id}.pdf`)}
+ assert.equal((await b.request(other+"/resources","POST",{type:"pdf",title:"Over quota",size:10,folderId:quotaFolder.id})).status,413);for(const resource of pending)await json(b,other+`/resources/${resource}`,"DELETE");assert.equal((await json(b,other+"/workspace")).usedBytes,0);
+ await json(a,root+`/folders/${folder.id}`,"DELETE");workspace=await json(a,root+"/workspace");assert.equal(workspace.folders.length,0);assert.equal(workspace.usedBytes,0);assert.equal(workspace.resources.length,0); // every material belongs to the deleted folder tree
  assert.equal((await a.request(root+`/resources/${ticket.resource.id}/file`)).status,404);
  await json(a,root,"DELETE");assert.equal(await db.collection("notes").countDocuments({userId:users[0].id,subjectId:subjectA.id}),0);assert.equal((await a.request(root+"/workspace")).status,404);
  console.log("Passed: nested folders/depth/cycle checks, links, private B2 upload/validation/view/download, rename/move, quotas, notes/conflicts, owner isolation, recursive deletion and storage cleanup.");
