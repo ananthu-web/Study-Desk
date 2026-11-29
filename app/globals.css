@@ -456,7 +456,7 @@ body:has(.auth-layout)::before, body:has(.auth-layout)::after { display: none; }
 .auth-layout .story-panel { background: transparent; border-radius: 0; }
 .auth-layout .story-panel::after { display: none; }
 .auth-layout .brand, .auth-layout .theme-toggle {
-  background: #fffefa; color: #263a31; border-color: #dedfd5;
+  background: #f1efe8; color: #263a31; border-color: #dedfd5;
 }
 .auth-layout .brand-mark { color: #345645; }
 :root[data-theme="dark"] .auth-layout .brand,
