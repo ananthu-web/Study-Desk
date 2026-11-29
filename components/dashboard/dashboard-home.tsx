@@ -50,7 +50,9 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
   const planDate = study.data?.today.date || dateInZone(new Date(), planTimezone);
   const savedPlans = usePlans(planDate, planDate, planTimezone, sample || base !== "/dashboard", true);
   const upcoming = useUpcomingEvents(planTimezone, sample || base !== "/dashboard");
-  const todayPlans = savedPlans.tasks.filter(task => task.dueDate === planDate).sort((a,b) => Number(a.completed) - Number(b.completed)).slice(0, 4);
+  const todayAll = savedPlans.tasks.filter(task => task.dueDate === planDate);
+  const todayDone = todayAll.filter(task => task.completed).length, todayPercent = todayAll.length ? Math.round(todayDone / todayAll.length * 100) : 0;
+  const todayPlans = [...todayAll].sort((a,b) => Number(a.completed) - Number(b.completed)).slice(0, 4);
   const [dialog, setDialog] = useState<"goal" | number | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
@@ -110,8 +112,8 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
           </Link>
           <Link href={base + "/planner"} className="desk-stat is-plan">
             <span className="desk-stat-icon"><LayoutList size={21} aria-hidden="true" /></span>
-            <span className="desk-stat-text"><strong>Today’s plan</strong><span>{sample ? `${doneCount} of ${plans.length} done` : "Nothing planned yet"}</span></span>
-            {sample ? <span className="desk-ring" style={{ "--p": planPercent } as CSSProperties} aria-hidden="true"><b>{planPercent}%</b></span> : <span className="desk-stat-go" aria-hidden="true"><ArrowUpRight size={18} /></span>}
+            <span className="desk-stat-text"><strong>Today’s plan</strong><span>{sample ? `${doneCount} of ${plans.length} done` : todayAll.length ? `${todayDone} of ${todayAll.length} done` : savedPlans.loading ? "Opening…" : savedPlans.error ? "Couldn’t load" : "Nothing planned yet"}</span></span>
+            {sample || todayAll.length ? <span className="desk-ring" style={{ "--p": sample ? planPercent : todayPercent } as CSSProperties} aria-hidden="true"><b>{sample ? planPercent : todayPercent}%</b></span> : <span className="desk-stat-go" aria-hidden="true"><ArrowUpRight size={18} /></span>}
           </Link>
         </div>
         <p className="desk-goal-footnote">{sample ? "Sample progress · won’t change saved study time" : study.error ? "Study time couldn’t sync. Open Focus to retry." : studyReady ? studied >= goal ? "Daily goal reached. A little progress, saved." : `${minutes(goal - studied)} remaining · pauses and breaks don’t count` : "Opening your saved progress…"}</p>

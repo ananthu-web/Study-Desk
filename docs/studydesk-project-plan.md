@@ -281,6 +281,8 @@ Installation does not imply offline support. Specify offline behaviour separatel
 
 **Acceptance:** A new student can complete the core journey on the deployed application using phone and desktop.
 
+**Journey verification (29 November 2026):** a phone-size Chrome run against a disposable database passed the complete student journey through the real screens: sign up, empty first-use Home, add a subject, start and end a Focus session, add and complete a Planner task, add a Calendar event, Home reflecting the subject, study time and the upcoming event, change study length and name in Settings (Focus then used 25 minutes), sign out, protected pages and API refused while signed out, sign back in with everything still saved, and subject deletion keeping the task and event with the subject link cleared. No browser errors were raised. The run found one real defect, now fixed: Home's "Today's plan" row always said "Nothing planned yet" for real accounts and now shows the real count and ring. Remaining before launch: a physical iPhone review, removing the Sample desk/Sample subjects switches at client handover, and production environment checks (Vercel variables, B2 and cron). Email-based recovery and verification are deferred; no email service is planned.
+
 ## 13. After the MVP
 
 Analytics, streaks, reminders, exam countdowns, global search, student-facing backup/export, and AI features remain future work unless explicitly reprioritised.
