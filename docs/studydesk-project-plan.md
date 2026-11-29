@@ -263,6 +263,8 @@ Theme switching starts in Stage 2; Settings provides its permanent home.
 
 **Acceptance:** Preferences persist and affect relevant features consistently.
 
+**Blueprint and implementation:** `docs/settings-blueprint.md`. Appearance, study block and break lengths, daily goal and timezone are saved to the account and used by Focus and Home; the account card shows name and email, and lets the student change their name and password (other devices can be signed out) and sign out. Verified against a disposable database and in Chrome at phone width. Remaining: email-based password recovery and verification (needs an email provider), desktop/320px review and a physical iPhone check.
+
 ## 12. Stage 8 — Integration, polish, and launch
 
 - Connect every dashboard summary to real data.

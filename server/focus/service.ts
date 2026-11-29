@@ -5,7 +5,7 @@ import { SubjectError, listSubjects } from "@/server/subjects/service";
 import { advance, accrue, dayBounds, overlapMs, studyIntervals, validTimezone, STUDY_MS, BREAK_MS, type FocusRecord } from "./clock";
 import type { ActiveFocus, FocusState } from "@/components/focus/types";
 type Record = FocusRecord & { _id: ObjectId };
-type Settings = { _id: string; goalMinutes: number; timezone: string };
+type Settings = { _id: string; goalMinutes: number; timezone: string; studyMinutes?: number; breakMinutes?: number };
 const globals = globalThis as typeof globalThis & { studyDeskFocusIndexes?: Promise<void> };
 function fail(status: number, code: string, message: string): never { throw new SubjectError(status, code, message); }
 async function database() {
@@ -28,7 +28,7 @@ function dto(row: Record, now: Date): ActiveFocus {
   const elapsed = row.phase === "study" ? row.studyMs : row.breakMs;
   return { id: String(row._id), subjectId: row.subjectId, subjectName: row.subjectName, phase: row.phase, status: row.status, version: row.version,
     remainingMs: row.status === "running" && row.endsAt ? Math.min(budget, Math.max(0, +row.endsAt - +now)) : row.status === "ready" || row.status === "ended" ? 0 : Math.max(0, budget - elapsed),
-    endsAt: row.endsAt ? +row.endsAt : null, studyMs: accrue(row, now).studyMs, startedAt: +row.startedAt };
+    endsAt: row.endsAt ? +row.endsAt : null, studyMs: accrue(row, now).studyMs, startedAt: +row.startedAt, totalMs: budget };
 }
 async function activeSession(db: Db, userId: string, now: Date) {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -56,7 +56,7 @@ export async function focusState(userId: string, timezoneHint: unknown): Promise
     if (ms) { const previous = totals.get(record.subjectId); totals.set(record.subjectId, { name: record.subjectName, ms: (previous?.ms || 0) + ms }); }
   }
   return { serverNow: Date.now(), active: active ? { ...dto(active, now), subjectName: subjects.find(subject => subject.id === active.subjectId)?.name || active.subjectName } : null, subjects,
-    settings: { goalMinutes: settings?.goalMinutes ?? 120, timezone },
+    settings: { goalMinutes: settings?.goalMinutes ?? 120, timezone, studyMinutes: settings?.studyMinutes ?? STUDY_MS / 60000, breakMinutes: settings?.breakMinutes ?? BREAK_MS / 60000 },
     today: { date: bounds.date, startsAt: +bounds.start, endsAt: +bounds.end, totalSeconds: Math.floor([...totals.values()].reduce((sum, item) => sum + item.ms, 0) / 1000),
       subjects: [...new Set([...subjects.map(subject => subject.id), ...totals.keys()])].map(subjectId => ({ subjectId, name: subjects.find(s => s.id === subjectId)?.name ?? totals.get(subjectId)!.name, seconds: Math.floor((totals.get(subjectId)?.ms || 0) / 1000), goalMinutes: subjects.find(s => s.id === subjectId)?.goal ?? null })) },
     recent: recent.map(row => ({ id: String(row._id), name: row.subjectName, seconds: Math.floor(studyIntervals(row, now).reduce((sum, interval) => sum + +interval.end - +interval.start, 0) / 1000), startedAt: +row.startedAt, status: advance(row, now).status })) };
@@ -67,6 +67,8 @@ export async function focusAction(userId: string, input: unknown) {
   if (value.action === "start") {
     if (Object.keys(value).some(k => !["action", "subjectId", "requestId"].includes(k)) || typeof value.requestId !== "string" || !/^[a-f\d-]{36}$/i.test(value.requestId)) fail(400, "INVALID_START", "Please start this session again.");
     const subjectId = String(id(value.subjectId)), startKey = value.requestId as string;
+    // A new session snapshots the saved lengths; changing settings never alters a timer already running.
+    const prefs = await db.collection<Settings>("study_settings").findOne({ _id: userId }), studyMs = (prefs?.studyMinutes ?? STUDY_MS / 60000) * 60000, breakMs = (prefs?.breakMinutes ?? BREAK_MS / 60000) * 60000;
     if (await db.collection<Record>("study_sessions").findOne({ userId, startKey })) return;
     const { client } = await getDatabase(); const session = client.startSession();
     try {
@@ -81,7 +83,7 @@ export async function focusAction(userId: string, input: unknown) {
           if (settled.status !== "ready") fail(409, "FOCUS_ACTIVE", "You already have a timer. End it before starting another subject.");
           await db.collection<Record>("study_sessions").replaceOne({ _id: existing._id, userId, version: existing.version }, { ...settled, active: false, status: "ended", endedAt: now, version: existing.version + 1 }, { session });
         }
-        await db.collection<Record>("study_sessions").insertOne({ _id: new ObjectId(), userId, subjectId, subjectName: subject.name, startKey, active: true, status: "running", phase: "study", studyMs: 0, breakMs: 0, studyDurationMs: STUDY_MS, breakDurationMs: BREAK_MS, runningSince: now, endsAt: new Date(+now + STUDY_MS), intervals: [], startedAt: now, endedAt: null, version: 1 }, { session });
+        await db.collection<Record>("study_sessions").insertOne({ _id: new ObjectId(), userId, subjectId, subjectName: subject.name, startKey, active: true, status: "running", phase: "study", studyMs: 0, breakMs: 0, studyDurationMs: studyMs, breakDurationMs: breakMs, runningSince: now, endsAt: new Date(+now + studyMs), intervals: [], startedAt: now, endedAt: null, version: 1 }, { session });
       });
     } catch (error) {
       if (error instanceof MongoServerError && error.code === 11000) {
@@ -115,10 +117,14 @@ export async function focusAction(userId: string, input: unknown) {
   if (!(await db.collection<Record>("study_sessions").replaceOne({ _id: row!._id, userId, version: row!.version, active: true }, next)).matchedCount) fail(409, "FOCUS_CHANGED", "Another window changed this timer. Refresh before continuing.");
 }
 export async function saveFocusSettings(userId: string, input: unknown) {
-  const value = fields(input, ["goalMinutes", "timezone"]);
-  if (!Number.isInteger(value.goalMinutes) || Number(value.goalMinutes) < 15 || Number(value.goalMinutes) > 720 || !validTimezone(value.timezone)) fail(400, "INVALID_SETTINGS", "Choose a 15–720 minute goal and a valid timezone.");
+  const value = fields(input, ["goalMinutes", "timezone", "studyMinutes", "breakMinutes"]), changes: Partial<Settings> = {};
+  const whole = (key: string, min: number, max: number, message: string) => { if (!(key in value)) return undefined; const n = value[key]; if (!Number.isInteger(n) || Number(n) < min || Number(n) > max) fail(400, "INVALID_SETTINGS", message); return Number(n); };
+  const goal = whole("goalMinutes", 15, 720, "Choose a daily goal of 15–720 whole minutes."), study = whole("studyMinutes", 5, 180, "Choose a study block of 5–180 whole minutes."), rest = whole("breakMinutes", 1, 60, "Choose a break of 1–60 whole minutes.");
+  if (goal !== undefined) changes.goalMinutes = goal; if (study !== undefined) changes.studyMinutes = study; if (rest !== undefined) changes.breakMinutes = rest;
+  if ("timezone" in value) { if (!validTimezone(value.timezone)) fail(400, "INVALID_SETTINGS", "Choose a valid timezone."); changes.timezone = value.timezone as string; }
+  if (!Object.keys(changes).length) fail(400, "INVALID_SETTINGS", "Choose a setting to save.");
   const db = await database();
-  await db.collection<Settings>("study_settings").updateOne({ _id: userId }, { $set: { goalMinutes: value.goalMinutes as number, timezone: value.timezone as string } }, { upsert: true });
+  await db.collection<Settings>("study_settings").updateOne({ _id: userId }, { $set: changes }, { upsert: true });
 }
 /** Called inside the subject-deletion transaction. Keep the time history with its name snapshot. */
 export async function endSubjectFocus(db: Db, session: ClientSession, userId: string, subjectId: string) {

@@ -76,6 +76,13 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 - Use the Home-aligned paper month card with sage/sand/clay summary chips, a month grid with small coloured dots (clay exam, gold deadline, green other, outlined task due) and the selected day's events below with the matching colour wash and edge.
 - Add/Edit reuses Planner's dialog and capsule form: Exam/Deadline/Other, optional subject and time, Today/Tomorrow/All day shortcuts, confirmed removal. Keep failed drafts, conflicts and retries.
 
+## Settings page decisions
+
+- Keep the green "Your space, your way." header with paper cards, each led by a small sage icon tile and a serif heading: Appearance, Study timer, Your account.
+- Study timer uses rounded native selects (study block, break, daily goal, timezone) with a single capsule Save settings and Undo changes. Say when each change takes effect: lengths apply to the next session, goal and timezone immediately. Keep failed drafts, offline and preview states honest.
+- Your account shows name and email (read-only) with capsule Change name and Change password actions that expand a paper panel; keep Show passwords, the "Sign out my other devices" choice, honest errors and the note that email recovery is not available yet.
+- Focus and Home read the saved lengths; never hard-code 45/10 in the interface.
+
 ## Artwork and motion
 
 - Preserve the original desk illustration: purposeful object arrivals, directional lamp light, steady illumination after switch-on, subtle leaf sway and coffee steam. Page turns must respect lamp timing and object layering. Pause ambient entry motion while forms are focused and show a usable static scene for reduced motion.
@@ -107,5 +114,5 @@ Paths below are relative to this skill directory:
 - [Project plan](../../../docs/studydesk-project-plan.md): feature order and handover decisions.
 - [Entry screens](../../../docs/login-frontend-blueprint.md): welcome/auth artwork, layout and forms.
 - [Dashboard](../../../docs/dashboard-frontend-blueprint.md): shared shell, navigation, loading and performance.
-- [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md), [Calendar](../../../docs/calendar-blueprint.md): section-specific behaviour and accepted refinements.
+- [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md), [Calendar](../../../docs/calendar-blueprint.md), [Settings](../../../docs/settings-blueprint.md): section-specific behaviour and accepted refinements.
 - [Global tokens](../../../app/globals.css), [dashboard styling](../../../components/dashboard/dashboard-polish.css), [Focus styling](../../../components/focus/focus.css), [shared book mark](../../../components/study-book.tsx): inspect current implementation before extending it.

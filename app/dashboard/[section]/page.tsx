@@ -10,5 +10,5 @@ export default async function DashboardSection({ params }: { params: Promise<{ s
   const { section } = await params;
   if (!sections.includes(section as Section)) notFound();
   const { user } = await requireSession();
-  return <SectionPage section={section as Section} name={user.name} />;
+  return <SectionPage section={section as Section} name={user.name} email={user.email} />;
 }

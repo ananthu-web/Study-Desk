@@ -37,10 +37,11 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
     document.addEventListener("keydown", escape);
     return () => { if (app) delete app.dataset.focusMode; document.removeEventListener("keydown", escape); };
   }, [immersive]);
+  const studyMinutes = data?.settings.studyMinutes ?? 45, breakMinutes = data?.settings.breakMinutes ?? 10, idleClock = `${String(studyMinutes).padStart(2, "0")}:00`;
   const running = active?.status === "running", paused = active?.status === "paused", ready = active?.status === "ready", onBreak = active?.phase === "break";
   const serverNow = data ? data.serverNow + Math.max(0, tick - receivedAt) : tick;
-  const remaining = running && active?.endsAt ? Math.max(0, active.endsAt - serverNow) : active?.remainingMs ?? 45 * 60000;
-  const total = (onBreak ? 10 : 45) * 60000, progress = active && !ready ? Math.max(0, Math.min(1, 1 - remaining / total)) : 0;
+  const remaining = running && active?.endsAt ? Math.max(0, active.endsAt - serverNow) : active?.remainingMs ?? studyMinutes * 60000;
+  const total = active && !ready ? active.totalMs : (onBreak ? breakMinutes : studyMinutes) * 60000, progress = active && !ready ? Math.max(0, Math.min(1, 1 - remaining / total)) : 0;
   const totalSeconds = data?.today.totalSeconds || 0, target = data?.settings.goalMinutes || 120;
   const chosen = active && !ready ? active.subjectId : selected;
   const chosenName = active && !ready ? active.subjectName : subjects.find(s => s.id === chosen)?.name;
@@ -48,7 +49,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
   const summaryReady = preview || !!data, dailyPercent = Math.min(100, Math.round(totalSeconds / (target * 60) * 100));
   const subjectProgress = data?.today.subjects || (preview ? exampleSubjects.map(subject => ({ subjectId: subject.id, name: subject.name, seconds: 0, goalMinutes: subject.goal })) : []);
   return <>
-    <div className="focus-hero"><PageHero><div className="desk-heading"><div><p className="desk-kicker">ONE THING AT A TIME</p><h1>Find your focus.</h1><p>A little space. One subject. Your next 45 minutes.</p></div></div></PageHero></div>
+    <div className="focus-hero"><PageHero><div className="desk-heading"><div><p className="desk-kicker">ONE THING AT A TIME</p><h1>Find your focus.</h1><p>A little space. One subject. Your next {studyMinutes} minutes.</p></div></div></PageHero></div>
     <div className="desk-sheet focus-sheet">
       {preview && <p className="focus-notice">Design preview · sign in to run a saved timer.</p>}
       {error && <div className="focus-notice is-error" role="alert"><p>{error}</p><button className="desk-outline-button" onClick={() => void refresh()} disabled={busy}><RotateCw size={16} />Sync now</button></div>}
@@ -64,7 +65,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
           </svg>
           <div className="focus-dial-centre">
             <span className="focus-dial-eyebrow">{ready ? "A FRESH START" : paused ? "TAKE YOUR TIME" : onBreak ? "BREATHE A LITTLE" : "ONE THING AT A TIME"}</span>
-            <div className="focus-clock" role="timer" aria-live="off" aria-label={`${ready ? "45:00" : clock(remaining)} remaining`}>{ready ? "45:00" : clock(remaining)}</div>
+            <div className="focus-clock" role="timer" aria-live="off" aria-label={`${ready ? idleClock : clock(remaining)} remaining`}>{ready ? idleClock : clock(remaining)}</div>
             <span className="focus-dial-caption">{paused ? "Timer paused" : ready ? "Minutes of possibility" : onBreak ? "Break remaining" : "Study remaining"}</span>
           </div>
         </div>
@@ -78,7 +79,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
           </div>}
         </div>
         {!subjects.length && !loading && !preview && <Link className="desk-text-action" href={base + "/subjects"}>Add your first subject</Link>}
-        <div className="focus-footer"><span>45 min study · 10 min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>
+        <div className="focus-footer"><span>{studyMinutes} min study · {breakMinutes} min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>
         <div className="focus-awake-control"><label className="focus-awake"><input type="checkbox" checked={screenAwake.requested} disabled={screenAwake.supported !== true} aria-describedby="screen-awake-status" onChange={event => screenAwake.change(event.target.checked)} /><span>Keep screen on</span></label><p id="screen-awake-status" className="focus-hint focus-awake-note" role="status" aria-live="polite">{screenAwake.message}</p></div>
       </section>
       <section className="focus-secondary focus-summary" aria-labelledby="focus-progress">

@@ -24,6 +24,8 @@ async function createAuth() {
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 60, max: 5 },
+        "/change-password": { window: 60, max: 5 },
+        "/update-user": { window: 60, max: 10 },
       },
     },
     databaseHooks: {
@@ -33,6 +35,15 @@ async function createAuth() {
             const name = user.name.trim();
             if (!name || name.length > 100 || user.email.length > 254) throw new APIError("BAD_REQUEST", { message: "Please check your name and email address.", code: "INVALID_PROFILE" });
             return { data: { ...user, name } };
+          },
+        },
+        update: {
+          before: async user => {
+            if (typeof user.name === "string") {
+              const name = user.name.trim();
+              if (!name || name.length > 100) throw new APIError("BAD_REQUEST", { message: "Use a name between 1 and 100 characters.", code: "INVALID_PROFILE" });
+              return { data: { ...user, name } };
+            }
           },
         },
       },

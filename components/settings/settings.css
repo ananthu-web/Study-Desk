@@ -1,0 +1,33 @@
+/* Settings: paper cards under the shared green header; selects and notices reuse Planner's form styles. */
+.set-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.set-heading > span { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 16px; background: var(--desk-sage); color: var(--accent); }
+.set-heading h2 { margin: 0; }
+.set-heading p { margin: 4px 0 0; }
+.set-form fieldset:disabled { opacity: 1; }
+.set-form select:disabled { opacity: .6; }
+.set-form label { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
+.set-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.set-pair label { margin-top: 0; }
+.set-help { font-size: 12px !important; line-height: 1.7; margin: 8px 0 0; }
+.set-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0; background: transparent; border: 0; color: var(--accent); font-size: 13px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.set-actions .desk-primary { min-height: 48px; justify-content: center; gap: 10px; }
+.set-actions .desk-outline-button { min-height: 48px; }
+.set-actions button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 360px) { .set-pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Account card */
+.set-details { display: grid; gap: 12px; margin: 0 0 16px; }
+.set-details > div { display: grid; gap: 2px; }
+.set-details dt { font-size: 12px; color: var(--muted); }
+.set-details dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.set-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.set-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--desk-surface); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; }
+.set-action[aria-expanded="true"] { background: var(--desk-sage); border-color: var(--accent); }
+.set-action:disabled { opacity: .5; }
+.set-panel { margin: 14px 0 6px; padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; }
+.set-panel input:not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--line); border-radius: 999px; background: var(--input); color: var(--ink); font: inherit; font-size: 16px; padding: 10px 16px; }
+.set-check { display: flex !important; align-items: center; gap: 10px; min-height: 44px; font-weight: 400 !important; font-size: 14px !important; }
+.set-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.set-help.is-met { color: var(--accent); }
+.set-account-actions + .plan-feedback, .set-panel + .plan-feedback { margin-top: 4px; }

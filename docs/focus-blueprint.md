@@ -4,7 +4,7 @@
 
 Give a student one trustworthy study block tied to a saved subject, then record real elapsed study time toward daily goals. Keep StudyDesk's green hero, rounded paper sheet, readable text, floating navigation, theme support and short section transitions. Planner and Calendar remain separate future features.
 
-Default cycle: 45 minutes study, then 10 minutes break. One active session per account across browser tabs/devices. Starting another subject requires ending the current session. After a completed break, starting the next study block requires a tap; the app never chains unattended study blocks.
+Default cycle: 45 minutes study, then 10 minutes break; both lengths can be changed in Settings and apply to the next session (a running timer keeps its stored lengths). One active session per account across browser tabs/devices. Starting another subject requires ending the current session. After a completed break, starting the next study block requires a tap; the app never chains unattended study blocks.
 
 ## Controls and behaviour
 

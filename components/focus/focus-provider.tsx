@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useRouter } from "next/navigation";
 import type { FocusAction, FocusState } from "./types";
 
-type Store = { data: FocusState | null; receivedAt: number; error: string; loading: boolean; busy: boolean; preview: boolean; refresh: () => Promise<void>; command: (action: FocusAction, subjectId?: string) => Promise<boolean>; saveGoal: (minutes: number) => Promise<boolean> };
+type Store = { data: FocusState | null; receivedAt: number; error: string; loading: boolean; busy: boolean; preview: boolean; refresh: () => Promise<void>; command: (action: FocusAction, subjectId?: string) => Promise<boolean>; saveGoal: (minutes: number) => Promise<boolean>; saveSettings: (changes: { goalMinutes?: number; studyMinutes?: number; breakMinutes?: number; timezone?: string }) => Promise<boolean> };
 const Context = createContext<Store | null>(null);
 export function useFocus() { const value = useContext(Context); if (!value) throw new Error("FocusProvider is required."); return value; }
 class FocusRequestError extends Error { constructor(message: string, public status: number) { super(message); } }
@@ -52,6 +52,7 @@ export function FocusProvider({ children, userId, preview }: { children: ReactNo
     return change("POST", { action, sessionId: active.id, version: active.version });
   }, [change]);
   const saveGoal = useCallback((minutes: number) => change("PATCH", { goalMinutes: minutes, timezone: current.current?.settings.timezone || timezone() }), [change]);
+  const saveSettings = useCallback((changes: { goalMinutes?: number; studyMinutes?: number; breakMinutes?: number; timezone?: string }) => change("PATCH", changes), [change]);
   useEffect(() => {
     alive.current = true;
     void refresh();
@@ -78,5 +79,5 @@ export function FocusProvider({ children, userId, preview }: { children: ReactNo
     const timer = setTimeout(() => { if (document.visibilityState === "visible") void refresh(); }, Math.max(250, data.today.endsAt - estimatedNow + 100));
     return () => clearTimeout(timer);
   }, [data, receivedAt, refresh]);
-  return <Context.Provider value={{ data, receivedAt, error, loading, busy, preview, refresh, command, saveGoal }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ data, receivedAt, error, loading, busy, preview, refresh, command, saveGoal, saveSettings }}>{children}</Context.Provider>;
 }
