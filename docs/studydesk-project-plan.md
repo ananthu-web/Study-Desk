@@ -456,3 +456,7 @@ Use the existing green edge to edge on welcome, login and signup, without the ou
 ### Sample views during development
 
 Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views during development and design review. Before client handover, remove the inline sample switches and fixture content from the delivered app, verify that new accounts start empty, and use a separate demo account only if the handover needs one. No separate sample account has been provisioned.
+
+### Required UI design reference
+
+The maintained UI skill is `.agents/skills/studydesk-ui/SKILL.md`. Root `AGENTS.md` requires reading it at the start of each task or continuation and applying it to all student-facing changes. Keep accepted visual decisions there and detailed behaviour in each section blueprint. The latest user instruction takes precedence over historical design notes.

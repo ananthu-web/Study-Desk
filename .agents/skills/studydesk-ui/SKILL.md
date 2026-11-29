@@ -1,0 +1,99 @@
+---
+name: studydesk-ui
+description: Preserve StudyDesk's accepted visual identity and interaction rules when building, reviewing or changing its frontend, responsive layouts, themes, motion, loading states and student-facing feedback. Read on every StudyDesk task; apply UI guidance where the task affects the experience.
+---
+
+# StudyDesk UI design rules
+
+## Read first and preserve the direction
+
+Read this file at the start of every task or continuation before planning changes. Read the relevant section blueprint and inspect the existing components before editing UI. For backend-only tasks, preserve the visible behaviours described here without expanding the task into a redesign.
+
+The user's latest explicit direction takes precedence. This file records the current accepted UI direction; earlier examples and historical notes in the project plan may describe superseded designs. When the user approves a new design decision, update this file and the affected blueprint. Do not treat this skill as authorization to deploy, change accounts or perform unrelated work.
+
+## Product character
+
+StudyDesk is a mobile-first personal study desk. Every screen should support comfortable studying, easy reading and a welcoming mood. Calm should have character: thoughtful editorial typography, meaningful colour, custom study artwork and precise spacing. Avoid generic AI dashboard templates, arbitrary decoration, bland repeated cards and unnecessary visual noise. Keep content and actions understandable to a student.
+
+Home is the visual reference for the authenticated app. New sections should share its colour zones, reading surfaces, subject colours, icon treatment and hierarchy. Reuse the existing design rather than introducing another visual language per page.
+
+## Palette and surfaces
+
+Use existing CSS variables and subject colour classes; extend them deliberately when needed.
+
+| Surface | Light mode | Dark mode |
+| --- | --- | --- |
+| Reading canvas `--paper` | Warm stone `#f1efe8` | Charcoal `#202120` |
+| App contained surface `--desk-surface` | Warm paper `#fffdf7` | `#282b28` |
+| Input `--input` | `#fffefa` | `#292a28` |
+| Main text `--ink` | Deep green `#263a31` | Warm white `#eeece4` |
+| App hero `--hero` | Green `#2b6350` | Green `#2d6049` |
+| Entry background `--panel` | Green `#254a3c` | Deep green `#203f33` |
+
+- Welcome, login and signup use green edge to edge. Keep all accepted wording, the desk illustration and floating logo/theme capsules. Do not restore an outer cream surround or inset green card border.
+- Entry logo capsule and theme button use matching warm cream `#f1efe8` in light mode and charcoal `#292a28` in dark mode. Preserve the accepted always-visible capsule treatment rather than making its appearance depend on hover.
+- Authenticated pages keep green headers and cream/charcoal reading sheets. Rounded sheet edges connect the header and content.
+- Reuse Home's `--row-sage`, `--row-sand`, `--row-clay`, `--desk-sage` and related tokens. Subject rows/artwork use `subject-colour-*`, `--subject-tone` and `--subject-edge` for sage, sand, clay, slate, olive and rose.
+- Give surfaces a clear purpose. Use open lists and separators where appropriate; do not put every element into another box or capsule.
+
+## Typography, icons and controls
+
+- Retain `--serif` for editorial headings, with selective italic emphasis. Body text and controls use the readable existing sans-serif stack. Do not make all text thin, italic or bold.
+- Body copy is generally 15–16px; form input text stays 16px on phones. Labels/buttons have enough weight to identify actions. Helper text can be smaller but must remain readable and have sufficient contrast.
+- Keep capsule inputs, primary buttons and established rounded controls. Avoid square-looking native selects: preserve the native picker with a styled, rounded trigger when needed, including Safari.
+- Use at least 44px touch targets. The Edit daily goal capsule is at least 48px high. Keep visible keyboard focus, native semantics, labels and meaningful disabled states.
+- Use the shared `StudyBook` open-book mark with its page lines consistently in branding, loading and related app artwork. Preserve its established size inside the logo capsule.
+- Make action affordances explicit. For example, “Edit daily goal” has a pencil, soft sage background, visible border, saved value on the right and a chevron that turns when expanded. Information-only rows should not resemble unexplained actions.
+
+## Mobile layout and navigation
+
+- Design for phones first, including 320px widths, long subject names, keyboard-open forms and iPhone safe areas. Adapt desktop composition rather than stretching phone fields indefinitely.
+- Keep Home, Subjects, Planner and Calendar in independent floating navigation bubbles, with a raised Focus circle. Their parent stays transparent; do not restore a shared rectangular navbar surface. Keep labels, active states, touch targets and bottom content clearance.
+- Keep the logo capsule and theme toggle comfortably sized. Preserve their accepted treatment on desktop too.
+- The mobile header moves with a transform over a stable scroll area. Do not resize the viewport during scrolling or introduce header/content gaps. Status/notch colours must follow the currently visible surface through light/dark mode, navigation, loading and Focus Mode.
+- Welcome/auth should fit the dynamic viewport when content fits. Adapt spacing and illustration size while retaining accepted text. Allow internal scrolling for small heights, zoom, keyboards and validation rather than clipping fields or shrinking text beyond readability.
+- Keep subject cards two per row on phones, with wrapped names and accessible edit controls. Preserve established desktop layouts.
+
+## Focus page decisions
+
+- The timer is the main visual focus: subject heading, compact phase badge, large tabular countdown and a circular remaining-time ring with subtle dial marks. Use sage for study and warm sand for breaks, with explicit state text. Ready sessions return to the study palette.
+- Keep one clear capsule Start/Pause/Resume action; End and Skip break stay quieter below it. Focus Mode hides navigation and secondary content and has a clear exit/Escape path.
+- “Your day, so far” follows Home: sage study-time panel, actual-versus-goal comparison and percentage ring; subject-coloured rows with small book marks and goal tracks. Recent focus uses paper rows, subtle separators and small duration capsules.
+- Goal editing uses the explicit expandable “Edit daily goal” capsule. Keep validation, failed drafts and retry accessible beside its controls.
+- Label the wake control “Keep screen on”. Detect support after mounting. Unsupported controls are disabled with an explanation; distinguish a request from active/released access. Rejection unchecks the request and allows retry. Preserve cancellation, release and visibility recovery behaviour.
+- **Centre both the Keep screen on row and its helper text** (including “Applies while this page is visible”) in a width-capped group. Do not indent or left-align the explanation under the checkbox text; the user explicitly corrected that interpretation.
+- Timer bookkeeping remains server-authoritative. Visual changes must not change credited study time, pause/break exclusion or background recovery. Do not imply the phone is guaranteed to remain awake or that background alarms exist.
+
+## Artwork and motion
+
+- Preserve the original desk illustration: purposeful object arrivals, directional lamp light, steady illumination after switch-on, subtle leaf sway and coffee steam. Page turns must respect lamp timing and object layering. Pause ambient entry motion while forms are focused and show a usable static scene for reduced motion.
+- Add imagery only where it improves warmth, orientation or understanding. Use code-native SVG/CSS for existing icons, logos and simple graphics. When original raster imagery would help, use the image-generation workflow and integrate reviewed assets; prompts and placeholders alone are not finished images.
+- Keep UI feedback brief and useful. Existing section entry is about 160ms with 4px movement, beginning mostly visible. Avoid replayed fades, long staggers, artificial loading delays and continuous decorative motion in study screens.
+- Honour reduced-motion preferences. Keep timekeeping independent of animation frames. Avoid expensive scrolling effects, repeated full-page geometry reads, broad mutation observers and unnecessary animation libraries.
+
+## Loading, data and feedback
+
+- Keep the branded launch loader. Section loading retains the green hero and rounded reading sheet, restrained book/ring indicator and static skeletons so the design does not break apart.
+- Preserve existing slow-load recovery and explicit retry/reload controls. Do not add automatic reload loops or reduce authenticated API checks to make navigation appear faster.
+- Include honest empty, populated, loading, offline, validation, failure, success and recovery states. Do not show false zero totals or claim a failed/offline action was saved.
+- Transient success notices generally use the accepted four-second duration. Errors remain understandable and actionable.
+- Keep the clearly labelled Your desk / Sample desk and Your subjects / Sample subjects views **during development**. The user deferred removing them until client handover. Do not create a separate sample account or remove the switches without a new request. New real accounts still start empty; sample interactions must not alter real account data.
+- Calendar is still a future feature. Do not present an illustrative exam or inactive control as a working saved feature.
+
+## Workflow and verification
+
+1. Read this skill, the relevant blueprint and current source. Preserve accepted choices; progress within the user's requested scope without repeatedly asking for already-granted approval.
+2. Implement the affected states using existing components, tokens and assets. Read the installed Next.js guidance required by `AGENTS.md` before relevant code changes.
+3. Inspect the changed UI at representative phone and desktop sizes, in both themes. Check long content, touch/keyboard access, safe areas and reduced motion when relevant. Include narrow desktop/tablet widths when changing columns.
+4. Use proportionate checks: targeted visual/interaction checks for small UI changes; meaningful persistence, failure and recovery checks when behaviour changes. Do not add implementation-mirroring tests or rerun broad suites for a wording/alignment change. Documentation-only changes do not require an app build.
+5. Use local/disposable data for routine verification. Report what was actually tested, distinguish browser stubs from physical iPhone evidence, and update the affected blueprint with accepted decisions and material limits.
+
+## Reference paths
+
+Paths below are relative to this skill directory:
+
+- [Project plan](../../../docs/studydesk-project-plan.md): feature order and handover decisions.
+- [Entry screens](../../../docs/login-frontend-blueprint.md): welcome/auth artwork, layout and forms.
+- [Dashboard](../../../docs/dashboard-frontend-blueprint.md): shared shell, navigation, loading and performance.
+- [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md): section-specific behaviour and accepted refinements.
+- [Global tokens](../../../app/globals.css), [dashboard styling](../../../components/dashboard/dashboard-polish.css), [Focus styling](../../../components/focus/focus.css), [shared book mark](../../../components/study-book.tsx): inspect current implementation before extending it.
