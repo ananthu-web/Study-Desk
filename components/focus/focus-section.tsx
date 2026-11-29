@@ -79,7 +79,7 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
         </div>
         {!subjects.length && !loading && !preview && <Link className="desk-text-action" href={base + "/subjects"}>Add your first subject</Link>}
         <div className="focus-footer"><span>45 min study · 10 min break</span><button className="desk-text-action" onClick={() => setImmersive(v => !v)}>{immersive ? "Leave Focus Mode" : "Distraction-free view"}</button></div>
-        <label className="focus-awake"><input type="checkbox" checked={screenAwake.requested} disabled={screenAwake.supported !== true} aria-describedby="screen-awake-status" onChange={event => screenAwake.change(event.target.checked)} />Keep screen on</label><p id="screen-awake-status" className="focus-hint focus-awake-note" role="status" aria-live="polite">{screenAwake.message}</p>
+        <div className="focus-awake-control"><label className="focus-awake"><input type="checkbox" checked={screenAwake.requested} disabled={screenAwake.supported !== true} aria-describedby="screen-awake-status" onChange={event => screenAwake.change(event.target.checked)} /><span>Keep screen on</span></label><p id="screen-awake-status" className="focus-hint focus-awake-note" role="status" aria-live="polite">{screenAwake.message}</p></div>
       </section>
       <section className="focus-secondary focus-summary" aria-labelledby="focus-progress">
         <div className="desk-section-heading"><div><p className="desk-kicker">SMALL STEPS, SAVED</p><h2 id="focus-progress">Your day, so far.</h2></div><span className="focus-today-label">Today</span></div>
