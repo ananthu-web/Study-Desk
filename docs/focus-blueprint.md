@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-Give a student one trustworthy study block tied to a saved subject, then record real elapsed study time toward daily goals. Keep StudyDesk's green hero, rounded paper sheet, readable text, floating navigation, theme support and short section transitions. Planner and Calendar remain separate future features.
+Give a student one trustworthy study block tied to a saved subject, then record real elapsed study time toward daily goals. Keep StudyDesk's green hero, rounded paper sheet, readable text, floating navigation, theme support and short section transitions. Planner tasks can link to a session; Calendar events remain separate dated commitments.
 
 Default cycle: 45 minutes study, then 10 minutes break; both lengths can be changed in Settings and apply to the next session (a running timer keeps its stored lengths). One active session per account across browser tabs/devices. Starting another subject requires ending the current session. After a completed break, starting the next study block requires a tap; the app never chains unattended study blocks.
 
@@ -86,6 +86,6 @@ Wake-control verification: TypeScript and production build passed. Chrome and We
 Screen-awake helper alignment: centre the checkbox/label row and its explanation within one width-capped group. The helper text is centred without a checkbox indent, as clarified by the user. Preserve the 44px label target and centred wrapping for unsupported/released/error messages.
 
 
-## Planned task-linked sessions
+## Task-linked sessions — 3 December 2026
 
-See [Planner tasks connected to Focus](task-focus-integration-plan.md). Current Focus sessions are subject-only and use saved Settings lengths. Planned task sessions will carry task identity, derive a task-time option from its estimated remainder, retain normal Pomodoro as an option, aggregate the same study intervals for task/subject/day, recover through interruptions and offer explicit task completion. This extension is not implemented; existing timer guarantees above remain current.
+See [Planner tasks connected to Focus](task-focus-integration-plan.md). Focus supports ordinary subject sessions and task-linked sessions. Study task loads the task identity and progress, defaults to its positive estimated remainder (at most three hours per block), and offers saved Pomodoro without changing Settings. Personal tasks require an owned session subject. Session snapshots and paused state survive refresh; a saved completion choice survives early end/expiry. Complete task settles running study only after explicit confirmation, atomically with completion; breaks may continue. Task, subject and daily totals reuse the same credited interval engine. See the linked plan for APIs, regression/browser verification and remaining physical iPhone limits.

@@ -13,6 +13,7 @@ async function request(url: string, method = "GET", body?: unknown, signal?: Abo
     return data;
   } finally { clearTimeout(timeout); signal?.removeEventListener("abort", abort); }
 }
+export type CompletionOptions = { endStudy: true; sessionId: string; sessionVersion: number };
 export function usePlans(from: string, to: string, timezone: string, preview = false, rangeOnly = false) {
   const router = useRouter(), key = `${from}/${to}/${timezone}/${rangeOnly}`;
   const [state, setState] = useState<{ key: string; page: PlanPage }>({ key: "", page: { tasks: [], cursor: null } }), [loading, setLoading] = useState(!preview), [error, setError] = useState(""), [busy, setBusy] = useState(false), [online, setOnline] = useState(true);
@@ -58,7 +59,7 @@ export function usePlans(from: string, to: string, timezone: string, preview = f
   }, [preview, explain]);
   return { tasks: state.key === key ? state.page.tasks : [], cursor: state.key === key ? state.page.cursor : null, loading: !preview && (loading || state.key !== key && !error), error, busy, online, refresh: () => load(), more: () => load(true),
     save: (task: PlanTask | null, body: TaskInput, requestId: string) => change(task ? "PATCH" : "POST", task, { ...body, ...(task ? { version: task.version } : { requestId }) }),
-    complete: (task: PlanTask) => change("PATCH", task, { completed: !task.completed, version: task.version }),
+    complete: (task: PlanTask, options?: CompletionOptions) => change("PATCH", task, { completed: !task.completed, version: task.version, ...options }),
     reschedule: (task: PlanTask, dueDate: string) => change("PATCH", task, { dueDate, version: task.version }),
     remove: (task: PlanTask) => change("DELETE", task, { version: task.version }),
   };

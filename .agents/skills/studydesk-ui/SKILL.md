@@ -79,12 +79,12 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 ## Planner page decisions
 
 - Retain the readable agenda composition and Today/Tomorrow/Week/Month views. Use a contained paper summary with sage remaining-work panel, estimated time and a task-completion ring matching Home. Label partial counts and include overdue/undated scope honestly; completion never credits study time.
-- Task rows use a soft subject-colour wash and slim colour edge. Preserve the shared subtle 4px bottom lip (`--lip`) under Planner task cards, in both themes. Keep explicit Edit/Open Focus actions below the copy for long titles. Overdue styling is gentle and text-labelled; completed work is quieter and expandable.
+- Task rows use a soft subject-colour wash and slim colour edge. Preserve the shared subtle 4px bottom lip (`--lip`) under Planner task cards, in both themes. Keep explicit Edit/Study task actions below the copy for long titles. Overdue styling is gentle and text-labelled; completed work is quieter and expandable.
 - The Add/Edit form keeps capsule fields and native pickers, with a soft date/estimate group and clear Today/Tomorrow/No date choices. Stack paired fields on very narrow phones when needed to keep dates readable. Preserve saving, failed drafts, retries, version conflicts and confirmed deletion.
 
 - After a real task completion is saved from Planner or Home, show a calm “Congratulations!” toast with the task name and “Task complete—one more step forward.” Dismiss after four seconds or via its 44px close button. Use paper/charcoal, sage check mark, readable type and a brief reduced-motion-aware entrance; keep it above the phone navigation without focus stealing, sound or continuous confetti. Reopening, failed/offline changes and preview actions do not celebrate.
 
-- Planned task-to-Focus integration is specified in `docs/task-focus-integration-plan.md`: Study task, explicit task-time/Pomodoro choice, task identity/progress and saved completion. Treat it as planned until built and verified; current Open Focus is only a subject shortcut. Preserve saved timer/accounting rules during that work.
+- Task-to-Focus integration (3 December 2026) follows `docs/task-focus-integration-plan.md`: Study task carries task identity, explicit Task time/Pomodoro choices, saved progress and durable completion. Keep the compact sage task context above the timer, separate task progress from the session countdown, show a duration placeholder while loading, and explain personal-subject selection and existing-session conflicts. Preserve the native Save study time and complete task confirmation from Focus/Planner/Home and the four-second congratulations after saved completion. Reuse existing timer/accounting rules; never auto-complete a task or overwrite an active session.
 
 ## Calendar page decisions
 
@@ -130,6 +130,6 @@ Paths below are relative to this skill directory:
 - [Project plan](../../../docs/studydesk-project-plan.md): feature order and handover decisions.
 - [Entry screens](../../../docs/login-frontend-blueprint.md): welcome/auth artwork, layout and forms.
 - [Dashboard](../../../docs/dashboard-frontend-blueprint.md): shared shell, navigation, loading and performance.
-- [Task-to-Focus plan](../../../docs/task-focus-integration-plan.md): planned integration scope, recovery, duration and completion rules.
+- [Task-to-Focus plan](../../../docs/task-focus-integration-plan.md): implemented integration scope, recovery, duration and completion rules.
 - [Subjects](../../../docs/subjects-blueprint.md), [Focus](../../../docs/focus-blueprint.md), [Planner](../../../docs/planner-blueprint.md), [Calendar](../../../docs/calendar-blueprint.md), [Settings](../../../docs/settings-blueprint.md): section-specific behaviour and accepted refinements.
 - [Global tokens](../../../app/globals.css), [dashboard styling](../../../components/dashboard/dashboard-polish.css), [Focus styling](../../../components/focus/focus.css), [shared book mark](../../../components/study-book.tsx): inspect current implementation before extending it.

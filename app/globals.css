@@ -1134,3 +1134,11 @@ body:has(.auth-layout)::before, body:has(.auth-layout)::after { display: none; }
   .workspace-file-grid { gap: 6px; }
   .saved-file { padding-inline: 0; }
 }
+
+/* Shared task completion keeps Planner, Home and Focus in the same visual family. */
+.task-study-dialog { width: min(560px, calc(100vw - 24px)); }
+.task-study-dialog h2 { padding-right: 36px; }
+.task-study-dialog p { overflow-wrap: anywhere; }
+.task-study-dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.task-study-dialog-actions .desk-primary { white-space: normal; min-height: 48px; padding: 14px 22px; flex: 1 1 220px; }
+.plan-task-progress { font-size: 12px; color: var(--muted); margin: 10px 0 0; }

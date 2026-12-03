@@ -1,14 +1,14 @@
 # Planner tasks connected to Focus
 
-Status: planned, not implemented. Agreed direction: 29 November 2026.
+Status: implemented locally and browser-verified on 3 December 2026. Agreed direction: 29 November 2026. Physical iPhone/PWA review of the deployed version remains.
 
 ## The problem and intended result
 
-Today, Open Focus passes only a subject ID. A task estimated at 30 minutes still opens the student's saved 45-minute study block, with no task identity attached. That is a subject shortcut, not a complete task-to-timer integration.
+Before this integration, Open Focus passed only a subject ID. A task estimated at 30 minutes opened the student's saved 45-minute study block without task identity. This implementation replaces that shortcut with the task journey below.
 
 Replace this shortcut with Study task. The student should see the task name, subject, estimated time, recorded study time and the duration they are about to start. Example: “Practise integration” → Mathematics → 30 minutes estimated → Study task → a 30-minute study session. Starting always requires a tap; opening a link never starts recording.
 
-The following is the implementation specification. Existing behaviour remains until it is built and verified.
+The following records the agreed specification. Implementation and verification details appear below.
 
 ## 1. Entry and duration choice
 
@@ -71,11 +71,11 @@ Server responsibilities:
 - Index owner/task lookup. Add progress for a loaded task page using a bounded aggregate, not one network/database request per task row.
 - Legacy sessions without task metadata must still load, pause, resume, end and contribute to existing totals.
 
-Proposed APIs (to be implemented, not existing endpoints):
+Implemented APIs:
 
-- `GET /api/plans/:id/focus`: owned task, version, actual task study time, estimated remainder, allowed duration choices and any active-session conflict.
+- `GET /api/plans/:id/focus`: owned task, version, actual task study time, estimated remainder and allowed task block. Active-session conflicts come from the existing authenticated Focus state.
 - Extend `POST /api/focus` Start with task ID, expected task version and timing choice; personal tasks may supply an explicitly chosen owned subject. Ordinary subject-only starts stay compatible. Server derives the actual session duration.
-- Add a transactional task-completion command carrying task/session versions, with explicit permission to settle an active study session where applicable. It returns the actual saved task and session state together.
+- Extend PATCH `/api/plans/:id` with transactional completion carrying task/session versions and explicit permission to settle an active study session. It returns the saved task; the client refreshes authoritative Focus state after success. Both database changes commit together.
 - Include task identity/progress in Focus responses and relevant Home/Planner reads. Trigger existing refresh/broadcast mechanisms after changes; keep visible per-second ticks limited to Focus.
 - Preserve authenticated ownership, trusted Origin, bounded/strict JSON, no-store responses, conflict responses and recoverable errors for every new path.
 
@@ -106,4 +106,21 @@ Do not label this integration implemented until the complete user journey and re
 
 ## 8. Planner card visual note
 
-The user also flagged the missing bottom shade under Planner task cards. Apply the existing subtle `0 4px 0 var(--lip)` edge when refining those cards, matching the accepted app surfaces. This is a separate visual refinement; it must not change task progress, timer credit or completion logic. The shade was subsequently applied as a separate CSS-only refinement at the user’s request. Task-to-timer integration remains planned and unimplemented.
+The user also flagged the missing bottom shade under Planner task cards. Apply the existing subtle `0 4px 0 var(--lip)` edge when refining those cards, matching the accepted app surfaces. This is a separate visual refinement; it must not change task progress, timer credit or completion logic. The shade was subsequently applied as a separate CSS-only refinement at the user’s request. Task-to-timer integration was subsequently implemented on 3 December 2026, as recorded below.
+
+
+## Implementation and verification — 3 December 2026
+
+Planner and Home now use Study task links carrying the task ID. Focus loads the owned task, defaults to exact positive task-time remainder, offers saved Pomodoro, caps one task-time block at three hours, requires an explicitly chosen owned subject for personal tasks, and retains session identity, duration, subject and completion choice in MongoDB. A loading duration placeholder prevents presenting the normal timer as a loaded task estimate.
+
+Task, subject and daily totals share the existing study-session accounting. `studyMs` is the authoritative sum saved by that interval engine; the task aggregate adds only capped live study to that saved amount, and never increments a separate task counter. Loaded Planner pages aggregate their task IDs in one indexed query. Breaks, pauses and completion clicks add no study credit. Current-session snapshots stay fixed when a task or Settings changes; the UI explains task changes that apply next time.
+
+Study expiry/early end retains a Mark complete / Continue later choice across reopening. A linked running/paused study requires the shared Save study time and complete task confirmation from Focus, Planner or Home. Completion and time settlement are transactional; a break may continue. Task deletion settles its active timer and preserves task-title history. Cross-tab broadcasts and visibility/poll recovery refresh actual state. Requests are bounded, errors stay actionable, and a failed mutation never celebrates.
+
+Passed: `test:focus:tasks` (private local replica set) covers ownership, exact 30-minute/remainder durations, subminute remainders, one-minute and long estimates, missing/reached estimates, explicit personal subjects, idempotent starts, one active timer, paused recovery, pending choices, break completion, atomic completion races, edits, deletion/start races, unattended caps, shared totals and subject detachment. Existing Focus API/clock and Planner API regressions passed. The Planner regression now follows its cursor when locating a task after inserting more than one page of fixtures.
+
+Chrome and WebKit passed real Planner/Home task entry, both duration modes without auto-start, pause/refresh recovery without a task URL, another-task conflict, durable completion choice, personal subject selection, saved completion/confirmation and four-second congratulations. Both themes were checked at 320/390/430/768/1440px without horizontal overflow or undersized primary targets; phone light/dark and confirmation screenshots were reviewed. Additional browser checks passed lost Start responses without duplicate sessions, failed Pause without a false saved pause, failed completion with persistent error/no celebration, and completion synchronization from another tab.
+
+These checks use disposable local users/data, not Atlas students or B2 files. Physical iPhone/PWA lock, keyboard and background behaviour remain device checks. Materials/PDF selection within a timer stays outside this integration.
+
+Production build and TypeScript passed using an isolated output directory. Local test users, tasks and sessions were removed after checks; the separate development server on port 3000 was preserved.

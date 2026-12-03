@@ -10,6 +10,8 @@ import { addDays, dateInZone, dayLabel, moveAnchor, validDay, viewRange, type Pl
 import type { PlanTask, TaskInput } from "./types";
 import { usePlans } from "./use-plans";
 import { TaskCompletionToast, useTaskCelebration } from "./task-completion-toast";
+import { TaskStudyConfirmation, linkedStudy } from "./task-study-confirmation";
+import type { CompletionOptions } from "./use-plans";
 import "./planner.css";
 const views: { id: PlannerView; label: string }[] = [{ id: "today", label: "Today" }, { id: "tomorrow", label: "Tomorrow" }, { id: "week", label: "Week" }, { id: "month", label: "Month" }];
 const minutesLabel = (minutes: number) => minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}` : `${minutes} min`;
@@ -28,6 +30,7 @@ export function PlannerSection({ base = "/dashboard", preview = false }: { base?
 }
 function PlannerWorkspace({ base, preview }: { base: string; preview: boolean }) {
   const taskCelebration = useTaskCelebration();
+  const [completing, setCompleting] = useState<PlanTask | null>(null);
   const focus = useFocus(), timezone = focus.data?.settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const today = focus.data?.today.date || dateInZone(new Date(), timezone);
   const [view, setView] = useState<PlannerView>("today"), [anchor, setAnchor] = useState(today), [editor, setEditor] = useState<Editor | null>(null), [notice, setNotice] = useState(""), [formError, setFormError] = useState("");
@@ -43,9 +46,11 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 4000); return () => clearTimeout(timer); }, [notice]);
   const open = (task: PlanTask | null) => { setFormError(""); setEditor({ kind: "form", task, requestId: crypto.randomUUID() }); };
   const close = () => { if (plans.busy) return; setEditor(null); setFormError(""); };
-  async function complete(task: PlanTask) {
+  async function complete(task: PlanTask, options?: CompletionOptions) {
+    if (!task.completed && !options && linkedStudy(focus.data?.active, task.id)) { setCompleting(task); return; }
     taskCelebration.dismiss(); setNotice("");
-    if (await plans.complete(task)) {
+    if (await plans.complete(task, options)) {
+      setCompleting(null);
       if (task.completed) setNotice("Task reopened.");
       else taskCelebration.celebrate(task.title);
     }
@@ -55,7 +60,7 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
     return <li className={`plan-task${subject ? ` subject-colour-${subject.colour}` : ""}${late ? " is-overdue" : ""}${task.completed ? " is-complete" : ""}`} key={task.id}>
       <button className="plan-check" aria-label={`${task.completed ? "Reopen" : "Complete"} ${task.title}`} aria-pressed={task.completed} disabled={blocked} onClick={() => void complete(task)}>{task.completed && <Check size={18} />}</button>
       <div className="plan-task-copy"><h3>{task.title}</h3>{task.notes && <p className="plan-task-notes">{task.notes}</p>}<div className="plan-task-meta"><span className={subject ? `plan-subject subject-colour-${subject.colour}` : ""}>{subject && <StudyBook size={13} aria-hidden="true" />}{subject?.name || "Personal task"}</span>{task.minutes && <span><Clock3 size={12} aria-hidden="true" />{minutesLabel(task.minutes)}</span>}{late && <span className="plan-overdue">{dayLabel(task.dueDate!, { month: "short", day: "numeric" })} · overdue</span>}{task.completed && task.dueDate && <span><CalendarDays size={12} aria-hidden="true" />{dayLabel(task.dueDate, { month: "short", day: "numeric" })}</span>}</div>
-      <div className="plan-task-actions">{!task.completed && subject && <Link className="plan-focus-link" href={`${base}/focus?subject=${encodeURIComponent(subject.id)}`}><Play size={13} aria-hidden="true" />Open Focus</Link>}<button className="plan-edit" aria-label={`Edit ${task.title}`} disabled={blocked} onClick={() => open(task)}><Pencil size={14} aria-hidden="true" />Edit</button>{late && <button disabled={blocked} onClick={async () => { if (await plans.reschedule(task, today)) setNotice("Moved to today."); }}>Move to today<ArrowRight size={13} aria-hidden="true" /></button>}</div></div>
+      <p className="plan-task-progress">{task.studiedMs ? `${minutesLabel(Math.floor(task.studiedMs / 60000))} studied${task.minutes ? ` · ${minutesLabel(Math.max(0, Math.ceil((task.minutes * 60000 - task.studiedMs) / 60000)))} estimated left` : ""}` : "No study time recorded yet"}</p><div className="plan-task-actions">{!task.completed && <Link className="plan-focus-link" href={`${base}/focus?task=${encodeURIComponent(task.id)}`}><Play size={13} aria-hidden="true" />Study task</Link>}<button className="plan-edit" aria-label={`Edit ${task.title}`} disabled={blocked} onClick={() => open(task)}><Pencil size={14} aria-hidden="true" />Edit</button>{late && <button disabled={blocked} onClick={async () => { if (await plans.reschedule(task, today)) setNotice("Moved to today."); }}>Move to today<ArrowRight size={13} aria-hidden="true" /></button>}</div></div>
     </li>;
   }
 
@@ -81,10 +86,11 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
         <p className="plan-footnote">Dates follow {timezone}. Estimates help you plan; only Focus records study time.</p>
       </>}
     </div>
+    <TaskStudyConfirmation title={completing?.title ?? null} active={completing ? linkedStudy(focus.data?.active, completing.id) : null} busy={plans.busy} error={plans.error} onClose={() => setCompleting(null)} onConfirm={options => { if (completing) void complete(completing, options); }} />
     <TaskCompletionToast celebration={taskCelebration.celebration} onDismiss={taskCelebration.dismiss} />
     <dialog ref={dialog} className="desk-dialog plan-dialog" aria-labelledby="plan-dialog-title" onCancel={event => { if (plans.busy) event.preventDefault(); else close(); }} onClose={() => { setEditor(null); setFormError(""); requestAnimationFrame(() => addButton.current?.focus({ preventScroll: true })); }}>
       <button className="desk-dialog-close desk-icon-button" aria-label="Close task editor" disabled={plans.busy} onClick={close}><X size={18} /></button>
-      {editor?.kind === "form" ? <><p className="desk-kicker">MAKE ROOM FOR WHAT MATTERS</p><h2 id="plan-dialog-title">{editor.task ? "A little change of plan." : "One small intention."}</h2><TaskForm key={editor.requestId} task={editor.task} date={range.from} today={today} subjects={subjects} pending={plans.busy} error={formError ? plans.error || formError : ""} onSubmit={async body => { setFormError(""); if (await plans.save(editor.task, body, editor.requestId)) { setEditor(null); setNotice(editor.task ? "Your changes are saved." : "Your task is saved."); } else setFormError("Couldn’t save this task. Check the planner message and retry. If it changed elsewhere, close this editor and reopen it."); }} onDelete={editor.task ? () => { setFormError(""); setEditor({ kind: "delete", task: editor.task! }); } : undefined} onCancel={close} /></> : editor?.kind === "delete" ? <><p className="desk-kicker">JUST CHECKING</p><h2 id="plan-dialog-title">Remove this task?</h2><p>{editor.task.title}</p><p>Its saved plan will be removed. Your recorded Focus time stays.</p>{formError && <p className="field-error" role="alert">{plans.error || formError}</p>}<div className="plan-form-actions"><button className="desk-outline-button" disabled={plans.busy} onClick={close}>Keep task</button><button className="plan-danger" disabled={plans.busy} onClick={async () => { if (await plans.remove(editor.task)) { setEditor(null); setNotice("Task removed."); } else setFormError("Couldn’t remove this task. Close, refresh and try again."); }}><Trash2 size={16} />{plans.busy ? "Removing…" : "Remove task"}</button></div></> : null}
+      {editor?.kind === "form" ? <><p className="desk-kicker">MAKE ROOM FOR WHAT MATTERS</p><h2 id="plan-dialog-title">{editor.task ? "A little change of plan." : "One small intention."}</h2><TaskForm key={editor.requestId} task={editor.task} date={range.from} today={today} subjects={subjects} pending={plans.busy} error={formError ? plans.error || formError : ""} onSubmit={async body => { setFormError(""); if (await plans.save(editor.task, body, editor.requestId)) { setEditor(null); setNotice(editor.task ? "Your changes are saved." : "Your task is saved."); } else setFormError("Couldn’t save this task. Check the planner message and retry. If it changed elsewhere, close this editor and reopen it."); }} onDelete={editor.task ? () => { setFormError(""); setEditor({ kind: "delete", task: editor.task! }); } : undefined} onCancel={close} /></> : editor?.kind === "delete" ? <><p className="desk-kicker">JUST CHECKING</p><h2 id="plan-dialog-title">Remove this task?</h2><p>{editor.task.title}</p><p>Its saved plan will be removed and any study timer for this task will end. Your recorded Focus time stays.</p>{formError && <p className="field-error" role="alert">{plans.error || formError}</p>}<div className="plan-form-actions"><button className="desk-outline-button" disabled={plans.busy} onClick={close}>Keep task</button><button className="plan-danger" disabled={plans.busy} onClick={async () => { if (await plans.remove(editor.task)) { setEditor(null); setNotice("Task removed."); } else setFormError("Couldn’t remove this task. Close, refresh and try again."); }}><Trash2 size={16} />{plans.busy ? "Removing…" : "Remove task"}</button></div></> : null}
     </dialog>
   </>;
 }

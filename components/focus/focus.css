@@ -110,3 +110,19 @@
 @media (max-width: 360px) { .focus-dial-centre { gap: 9px; } .focus-dial-eyebrow { font-size: 8px; letter-spacing: 1.1px; } .focus-dial { margin-block: 16px; } }
 
 @media (max-width: 600px) { .focus-dial { width: min(100%, 250px); margin-block: 16px 14px; } .focus-clock { font-size: clamp(52px, 16vw, 68px); } }
+
+.focus-task-context { text-align: left; background: var(--row-sage); border: 1px solid var(--line); border-radius: 24px; padding: 20px; margin: 16px 0 24px; overflow-wrap: anywhere; }
+.focus-task-context h2 { font-family: var(--serif); font-size: clamp(24px, 5vw, 34px); margin: 8px 0; }
+.focus-task-context p { font-size: 14px; line-height: 1.6; margin: 8px 0; }
+.focus-task-context .desk-kicker { font-size: 11px; }
+.focus-task-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.focus-task-modes button { flex: 1 1 110px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--desk-surface); padding: 10px 14px; font-size: 14px; }
+.focus-task-modes button[aria-pressed="true"] { border-color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ink); }
+.focus-task-modes button:disabled { opacity: .55; }
+.focus-task-warning { border-top: 1px solid var(--line); padding-top: 12px; }
+.focus-task-finish { text-align: left; margin-top: 24px; padding: 20px; background: var(--row-sage); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 4px 0 var(--lip); }
+.focus-task-finish h3 { font-size: 18px; overflow-wrap: anywhere; }
+.focus-task-finish p { font-size: 14px; line-height: 1.6; }
+.focus-task-finish > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.focus-task-finish button { min-height: 44px; flex: 1 1 150px; }
+.focus-complete-task { margin: 16px auto 0; }

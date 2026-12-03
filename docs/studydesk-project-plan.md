@@ -234,9 +234,9 @@ Today supports execution; Tomorrow supports preparation; Week supports workload 
 
 **Blueprint and implementation:** `docs/planner-blueprint.md`. Saved private tasks, four date views, overdue/undated groups, completion, rescheduling, version-safe edits, confirmed deletion, subject-linked Focus and Home’s dated agenda are implemented. Chrome/WebKit browser checks, date/API/concurrency tests and Focus/Subjects regressions passed; physical iPhone review remains.
 
-### Planned extension — tasks connected to Focus
+### Tasks connected to Focus — implemented locally, 3 December 2026
 
-Current Open Focus is a subject-only shortcut; it does not use a task’s estimate or record its identity. The next planned work adds Study task, a default task-time countdown (30-minute task → 30:00), optional normal Pomodoro, saved task progress/recovery and an explicit completion choice. Follow [the task-to-Focus implementation plan](task-focus-integration-plan.md). **Status: planned, not implemented.**
+Study task now opens the owned task with its exact estimated remainder (30-minute new task → 30:00), optional saved Pomodoro, recorded progress, durable pause/recovery and explicit completion. Personal tasks ask for a session subject; running study requires confirmed atomic settlement before completion. Existing timer/Planner regressions and Chrome/WebKit responsive/failure/recovery checks passed. See [the implementation and verification plan](task-focus-integration-plan.md). **Physical iPhone review of the deployed version remains.**
 
 ## 10. Stage 6 — Calendar
 

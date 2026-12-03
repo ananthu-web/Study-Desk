@@ -14,7 +14,7 @@ The summary shows unfinished loaded tasks and their estimated minutes, including
 
 ## Connections
 
-Current implementation: an unfinished subject-linked task has Open Focus. It opens only the saved subject in Focus, using Settings’ timer length rather than the task estimate; starting still needs an explicit tap and respects an already active session. Finishing a timer does not automatically complete tasks. Completing a task does not credit study time. Focus's saved timezone defines today; until available, use the device timezone. Due dates are date-only strings rather than UTC timestamps, so travel/DST does not move a planned date.
+Current implementation: unfinished tasks have Study task, passing the task ID to Focus. It shows task identity, estimated/recorded time and Task time/Pomodoro choices. Task time uses its exact remaining estimate, capped at three hours per block; personal tasks ask for an owned subject. Opening never auto-starts. Completing a linked running/paused study requires Save study time and complete task confirmation; it settles time and completion atomically. Timer expiry never completes a task automatically. Task rows show recorded progress separately from the estimate. Focus's saved timezone defines today; until available, use the device timezone. Due dates remain date-only strings, so travel/DST does not move planned dates.
 
 Deleting a subject retains its tasks and removes the subject association within the deletion transaction. Keep completion, date, estimate and notes. Task deletion never deletes recorded study time. Home shows up to four of today’s saved tasks with completion controls and a link to the full Planner. Its range-only query avoids overdue/undated work crowding out today. Calendar events remain a separate later feature.
 
@@ -52,7 +52,7 @@ Safari refinement: remove native select appearance and retain the platform picke
 
 Keep the existing green header, cream/charcoal reading sheet and independent navigation bubbles. The summary uses Home's contained paper surface, sage remaining-work panel and completion ring. Show unfinished count, estimated remaining time and completed count, with explicit loaded/partial labels and an explanation that overdue/undated work is included. Task completion is a task ratio, not study-time credit.
 
-Agenda rows use subject-colour washes and a slim subject edge. Keep titles and notes readable; put explicit Edit, Open Focus and Move to today controls under the task copy so narrow screens have room for long titles. Overdue work gets a quiet clay edge and a text date marker; completed rows stay neutral inside an accessible disclosure. Keep the month workload contained and the four view controls visibly selected.
+Agenda rows use subject-colour washes and a slim subject edge. Keep titles and notes readable; put explicit Edit, Study task and Move to today controls under the task copy so narrow screens have room for long titles. Overdue work gets a quiet clay edge and a text date marker; completed rows stay neutral inside an accessible disclosure. Keep the month workload contained and the four view controls visibly selected.
 
 The task editor keeps its capsule inputs/native pickers, groups date and estimate on a soft surface, and offers clearly named Today/Tomorrow/No date shortcuts with selected feedback. At 320px the date/estimate fields stack for readable date values. Save is the clear primary action, with separate Cancel and confirmed deletion. Existing persistence, versions, retries, dates, ownership and Focus integration remain in place.
 
@@ -66,9 +66,9 @@ After a real completion PATCH succeeds, Planner and Home show the shared congrat
 Completion-feedback verification: Chrome and WebKit passed real completion persistence, four-second auto-dismissal and reset on a new completion, manual dismissal, reopening without celebration, failed-save/offline/preview exclusions, and Home integration. Toast placement and long names passed at 320/390/430/768/1440px in both themes, with a 44px dismiss control and no navigation overlap or focus theft. Reduced motion disabled its entrance. Reviewed the light phone screenshot. No study sessions were credited. Tests used disposable local accounts and automatic test-service cleanup; no Atlas records were changed. Physical iPhone behaviour remains a device check.
 
 
-## Planned task-to-timer integration
+## Task-to-timer integration — 3 December 2026
 
-The subject shortcut above is the current implementation, not a full task timer. The next planned extension is [Planner tasks connected to Focus](task-focus-integration-plan.md): task identity, Task time/Pomodoro choice, server-derived partial progress, durable pause/recovery and an explicit saved-completion choice. It is documented, not implemented or verified yet.
+[Planner tasks connected to Focus](task-focus-integration-plan.md) is implemented locally: task identity, Task time/Pomodoro, server-derived progress, recovery and explicit saved completion. Shared confirmation and four-second toast work from Planner, Home and Focus. Deleting a task explains and settles its active timer while retaining history. Focus task/API/clock and Planner regressions passed; Chrome/WebKit verified mobile/desktop themes, failed/lost requests and cross-tab completion. Physical iPhone/PWA review remains.
 
 
 Planner card shade — 29 November 2026: applied the shared `0 4px 0 var(--lip)` bottom edge to task cards, matching the existing app cards. It follows light/dark theme tokens and preserves the subject tint, coloured edge, spacing and all task/timer behaviour.

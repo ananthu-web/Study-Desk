@@ -1,6 +1,7 @@
 export type Interval = { start: Date; end: Date };
 export type FocusRecord = {
   userId: string; subjectId: string; subjectName: string; startKey: string;
+  taskId?: string; taskTitle?: string; timingMode?: "task" | "pomodoro"; taskEstimateMinutes?: number | null; taskSubjectId?: string | null; completionChoice?: "pending" | "later" | "complete";
   active: boolean; status: "running" | "paused" | "ready" | "ended"; phase: "study" | "break";
   studyMs: number; breakMs: number; studyDurationMs: number; breakDurationMs: number;
   runningSince: Date | null; endsAt: Date | null; intervals: Interval[];
