@@ -1,0 +1,159 @@
+/* Shared reading hierarchy. Scoped to the study workspace; branding and entry artwork keep their typography. */
+.desk-app {
+  --desk-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --type-page: clamp(2.125rem, 1.7rem + 1.6vw, 2.875rem);
+  --type-section: clamp(1.625rem, 1.45rem + .6vw, 1.875rem);
+  --type-card: 1.0625rem;
+  --type-body: .9375rem;
+  --type-label: .875rem;
+  --type-meta: .8125rem;
+  --type-kicker: .6875rem;
+  font-family: var(--desk-sans);
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.desk-app .desk-brand { font-family: Arial, Helvetica, sans-serif; }
+.desk-app :is(input, select, textarea, button) { font-family: var(--desk-sans); }
+
+/* One expressive title per page. Italics remain a small editorial accent. */
+.desk-app .desk-hero .desk-heading h1,
+.desk-app .subject-workspace-intro h1 {
+  font-family: var(--serif);
+  font-size: var(--type-page);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.desk-app .desk-hero .desk-heading h1 { margin-block: 10px 12px; }
+.desk-app .desk-hero .desk-heading p:not(.desk-kicker),
+.desk-app .subject-workspace-intro > p:last-child {
+  font-size: var(--type-body);
+  line-height: 1.65;
+  max-width: 55ch;
+  text-wrap: pretty;
+}
+
+/* Section headings remain distinct from the smaller, practical card titles. */
+.desk-app .desk-workspace .desk-sheet .desk-section-heading h2,
+.desk-app .plan-date-heading h2,
+.desk-app .plan-group-heading h2,
+.desk-app .cal-head h2,
+.desk-app .workspace-header .subject-material-heading h2 {
+  font-family: var(--serif);
+  font-size: var(--type-section);
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.desk-app :is(.desk-section-heading, .plan-group-heading) { align-items: baseline; }
+.desk-app .desk-settings-section .set-heading h2,
+.desk-app .plan-summary-heading h2,
+.desk-app .focus-task-context h2,
+.desk-app .desk-workspace :is(.plan-task, .cal-event, .desk-agenda, .desk-deadline) h3 {
+  font-family: var(--desk-sans);
+  font-size: var(--type-card);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
+}
+.desk-app .plan-task.is-complete h3 { font-weight: 500; }
+.desk-app .focus-task-context h2 { margin-block: 8px; }
+.desk-app .focus-card > h2 { font-size: var(--type-section); line-height: 1.25; letter-spacing: -.015em; }
+.desk-app .desk-workspace .subject-open h2 { font-size: clamp(1.375rem, 1.2rem + .5vw, 1.625rem); line-height: 1.25; letter-spacing: -.015em; }
+
+/* Supporting copy gets room to breathe, without competing with titles. */
+.desk-app .plan-task-notes,
+.desk-app .desk-settings-section .set-heading p,
+.desk-app :is(.desk-agenda, .desk-deadline) p,
+.desk-app .focus-task-context p:not(.desk-kicker),
+.desk-app .subject-open > p {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.desk-app .desk-kicker,
+.desk-app .desk-workspace .desk-hero.is-page .desk-kicker,
+.desk-app .focus-task-context .desk-kicker,
+.desk-app .focus-summary .desk-kicker,
+.desk-app .focus-history .desk-kicker,
+.desk-app .workspace-header .subject-material-heading .desk-kicker {
+  font-family: var(--desk-sans);
+  font-size: var(--type-kicker);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.desk-app .desk-hero .desk-date-row .desk-kicker { font-size: var(--type-label); letter-spacing: 0; font-weight: 500; }
+.desk-app :is(.plan-footnote, .focus-hint, .subject-section-help, .subject-shelf-footnote, .desk-footer, .plan-task-progress),
+.desk-app :is(.plan-task-meta, .cal-event-meta),
+.desk-app .focus-history-copy small,
+.desk-app .focus-subject-copy small,
+.desk-app .workspace-group-heading > span,
+.desk-app .subject-card-meta > span {
+  font-size: var(--type-meta);
+  line-height: 1.55;
+}
+.desk-app .desk-settings-section .set-help { font-size: var(--type-meta) !important; }
+.desk-app .desk-dialog label,
+.desk-app .focus-choice label,
+.desk-app .focus-goal-form > label { font-size: var(--type-label); font-weight: 600; line-height: 1.5; }
+.desk-app .desk-dialog label > span,
+.desk-app .subject-form-counter { font-size: var(--type-meta); line-height: 1.5; }
+.desk-app .desk-dialog :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+.desk-app .saved-note-editor { font-size: 1rem; line-height: 1.6; }
+.desk-app .desk-dialog h2 { font-size: var(--type-section); line-height: 1.25; letter-spacing: -.015em; }
+.desk-app :is(.desk-primary, .desk-outline-button, .plan-task-actions a, .plan-task-actions button, .set-action, .desk-text-action) {
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.desk-app .plan-task-actions :is(a, button),
+.desk-app .desk-text-action { font-size: var(--type-label); }
+.desk-app .saved-folder-open strong { font-size: var(--type-body); line-height: 1.4; font-weight: 600; }
+.desk-app .saved-file-open strong { font-size: var(--type-meta); line-height: 1.5; font-weight: 600; }
+.desk-app .focus-history-copy strong { font-size: var(--type-label); line-height: 1.45; font-weight: 600; }
+.desk-app .focus-history-copy small { display: block; margin-top: 4px; }
+.desk-app :is(.focus-clock, .focus-day-reading strong, .desk-goal-time, .plan-summary-reading strong) { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 800px) {
+  .desk-app nav.desk-bottom-nav .desk-nav-link { font-size: 12px; line-height: 1.2; }
+  .desk-app .desk-hero .desk-heading h1 { max-width: 22ch; }
+}
+@media (max-width: 360px) {
+  .desk-app nav.desk-bottom-nav .desk-nav-link { font-size: 11px; }
+}
+
+/* Counts and state labels are reading text, rather than decorative micro-labels. */
+.desk-app .plan-group-heading > span,
+.desk-app .plan-summary-heading > span,
+.desk-app .focus-today-label,
+.desk-app .desk-folder-tag,
+.desk-app .plan-month-grid small { font-size: .75rem; line-height: 1.5; }
+
+/* Practical names are upright and easy to scan; italics belong to the page introduction. */
+.desk-app .desk-workspace .subject-open h2,
+.desk-app .desk-workspace .subject-workspace-intro h1,
+.desk-app .desk-workspace .focus-card > h2,
+.desk-app .desk-workspace .desk-folder-name,
+.desk-app .desk-workspace .desk-upnext-copy strong,
+.desk-app .desk-workspace .desk-subject h3 {
+  font-family: var(--desk-sans);
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.desk-app .desk-workspace .desk-upnext-copy strong { font-size: 1.25rem; }
+.desk-app .desk-workspace .desk-folder-name { font-size: 1.0625rem; }
+.desk-app .desk-workspace :is(.plan-task, .cal-event) h3,
+.desk-app .desk-dialog :is(label, button),
+.desk-app .desk-workspace :is(.desk-primary, .desk-outline-button, .desk-text-action) { font-style: normal; }
+.desk-app .desk-dialog h2 em { font-style: normal; font-weight: 600; }
+.desk-app .desk-hero .desk-heading h1 em { font-weight: 500; }

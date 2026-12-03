@@ -151,3 +151,6 @@ Latest user direction supersedes the file-row trial: extend the existing two-ton
 File options placement: the user moved the vertical three-dot action from below the filename to the upper-right of its tile. Reserve its own 44px tap area before the icon, keeping the Open action unobstructed and the four-column layout intact.
 
 File-browser verification: TypeScript and Chrome/WebKit checks passed for four columns inside the extended folder panel at 320/390/430/768/1440px, both themes, long names and 44px controls. Verified upper-right vertical options, PDF reader opening, download dispatch, real isolated-DB link rename/move, deletion confirmation and retry, pending-upload recovery, and three-column subject-root folders. PDF access responses were mocked and download dispatch used a test URL; original B2 bytes were not revalidated. Temporary services and review accounts were cleaned up; physical iPhone verification remains.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.

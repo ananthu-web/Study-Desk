@@ -72,3 +72,6 @@ Completion-feedback verification: Chrome and WebKit passed real completion persi
 
 
 Planner card shade — 29 November 2026: applied the shared `0 4px 0 var(--lip)` bottom edge to task cards, matching the existing app cards. It follows light/dark theme tokens and preserves the subject tint, coloured edge, spacing and all task/timer behaviour.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.

@@ -42,3 +42,6 @@ Not yet done: a physical iPhone check, and email-based recovery, verification an
 The shared uppercase kicker now has an 11px base size, including the desktop Settings heading. Removed the older 340ms child-card fade and its stagger; Settings uses the existing shared 160ms sheet entrance (opacity .92 to 1, 4px movement) without hiding cards or animating them twice. Reduced motion continues to disable the entrance.
 
 Targeted verification: Chrome and WebKit development previews passed at 320, 390, 801 and 1440px in light and dark mode: kicker at least 11px, shared 160ms entrance with .92 initial opacity and 4px movement, no child-card animation, no horizontal overflow, reduced motion disabled the entrance, and no browser runtime errors. Phone/light and desktop/dark screenshots reviewed. This check did not change account data; physical iPhone verification remains.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.

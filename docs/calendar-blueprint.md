@@ -30,3 +30,6 @@ On Your desk, Home's "Coming up" reads `scope=upcoming`: the next event as the m
 Responsive review: every section (Home, Subjects, Focus, Planner, Calendar, Settings) loaded at 320, 360, 390, 768, 1024 and 1440px with a very long name, long subject and event titles and seeded data, with no horizontal overflow; 320px and desktop screenshots reviewed. Helper text is 12–13px and form fields show a visible keyboard focus ring.
 
 Not yet done: a physical iPhone review.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.

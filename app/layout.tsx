@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "@/components/dashboard/typography.css";
 import { ThemeSync } from "@/components/theme-sync";
 
 export const metadata: Metadata = {

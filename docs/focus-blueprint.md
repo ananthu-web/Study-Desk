@@ -89,3 +89,6 @@ Screen-awake helper alignment: centre the checkbox/label row and its explanation
 ## Task-linked sessions — 3 December 2026
 
 See [Planner tasks connected to Focus](task-focus-integration-plan.md). Focus supports ordinary subject sessions and task-linked sessions. Study task loads the task identity and progress, defaults to its positive estimated remainder (at most three hours per block), and offers saved Pomodoro without changing Settings. Personal tasks require an owned session subject. Session snapshots and paused state survive refresh; a saved completion choice survives early end/expiry. Complete task settles running study only after explicit confirmation, atomically with completion; breaks may continue. Task, subject and daily totals reuse the same credited interval engine. See the linked plan for APIs, regression/browser verification and remaining physical iPhone limits.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.

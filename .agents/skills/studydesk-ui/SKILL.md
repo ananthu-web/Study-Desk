@@ -38,6 +38,9 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 
 ## Typography, icons and controls
 
+- Follow [the shared typography blueprint](../../../docs/typography-blueprint.md) and `components/dashboard/typography.css`: workspace page titles 34–46px serif, sections 26–30px serif, functional titles 17px semibold system sans, body 15px with 1.65 leading, labels 14px, metadata 13px (compact counts 12px), kickers 11px and form inputs at least 16px. Preserve selective italics, logo lettering and the large timer. Use these roles across all six study pages instead of independent size choices.
+
+- Keep practical subject/task names upright and semibold in the system sans-serif on Home, Subjects and Focus. Reserve italic emphasis for a short phrase in a main page heading; form/dialog emphasis stays upright. Descriptions remain regular.
 - Retain `--serif` for editorial headings, with selective italic emphasis. Body text and controls use the readable existing sans-serif stack. Do not make all text thin, italic or bold.
 - Body copy is generally 15–16px; form input text stays 16px on phones. Labels/buttons have enough weight to identify actions. Helper text can be smaller but must remain readable and have sufficient contrast.
 - Keep capsule inputs, primary buttons and established rounded controls. Avoid square-looking native selects: preserve the native picker with a styled, rounded trigger when needed, including Safari.

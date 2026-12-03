@@ -93,3 +93,6 @@ All six authenticated pages (Home, Subjects, Focus, Planner, Calendar, Settings)
 ## Handover: sample switches removed
 
 On 29 November 2026 the Your desk / Sample desk selector on Home and the Your subjects / Sample subjects selector on Subjects were removed. `DashboardHome` takes its sample mode only from `initialSample` (used by the development-only `/preview/dashboard`), and `SubjectsSection` allows sample subjects only when `preview` is set, so a real account cannot reach sample content even through a `?subject=sample-…` link. Earlier sections above that describe the selectors are historical.
+
+
+Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
