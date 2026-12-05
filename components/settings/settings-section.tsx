@@ -21,7 +21,7 @@ function zones(current: string) {
 export function SettingsSection({ name, email, preview = false }: { name: string; email: string; preview?: boolean }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const hero = <PageHero><div className="desk-heading"><div><p className="desk-kicker">MAKE YOURSELF AT HOME</p><h1>Your space, <em>your way.</em></h1><p>A few small choices for a more comfortable desk.</p></div></div></PageHero>;
+  const hero = <PageHero><div className="desk-heading"><div><p className="desk-kicker">MAKE YOURSELF AT HOME</p><h1>Your space, <em>your way.</em></h1></div></div></PageHero>;
   // Timezone names and locale resolve after hydration, so server and phone text cannot disagree.
   if (!mounted) return <>{hero}<div className="desk-sheet"><div className="plan-loading" role="status"><Timer size={23} /><p>Opening your settings…</p><span /><span /></div></div></>;
   return <>{hero}<SettingsBody name={name} email={email} preview={preview} /></>;

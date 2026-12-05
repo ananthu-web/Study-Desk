@@ -154,3 +154,9 @@ File-browser verification: TypeScript and Chrome/WebKit checks passed for four c
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Copy adjustment — 5 December 2026: removed only the Subjects page subtitle “Your subjects, each with a space of their own.” at the user’s request. Keep the heading, controls and other copy unchanged.
+
+Copy adjustment — 5 December 2026: removed the repeated “YOUR SUBJECT” label beneath saved subject cards. Subject names, descriptions, goals and edit/open controls remain; development-only preview disclosure stays explicit.
+
+Copy adjustment — 5 December 2026: removed the bottom Subjects shelf sentence “A subject for each thing you’re curious about. No need to organise it all at once.” No other copy changed.

@@ -92,3 +92,5 @@ See [Planner tasks connected to Focus](task-focus-integration-plan.md). Focus su
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Copy adjustment — 5 December 2026: removed only the bottom paragraph beginning “Your saved timer follows its timestamps…” at the user’s request. Timer recovery, background-alarm limitations and explicit next-session Start behaviour remain unchanged and documented above.

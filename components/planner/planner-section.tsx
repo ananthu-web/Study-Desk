@@ -25,7 +25,7 @@ export function PlannerSection({ base = "/dashboard", preview = false }: { base?
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   // Local date/locale is resolved after hydration, so server and phone text cannot disagree.
-  if (!mounted) return <><PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE INTENTION GOES A LONG WAY</p><h1>Make a little <em>plan.</em></h1><p>A place for what matters. Room to breathe between.</p></div><button className="desk-primary" disabled><Plus size={18} />Add a task</button></div></PageHero><div className="desk-sheet plan-sheet"><div className="plan-loading" role="status"><LayoutList size={23} /><p>Opening your plan…</p><span /><span /><span /></div></div></>;
+  if (!mounted) return <><PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE INTENTION GOES A LONG WAY</p><h1>Make a little <em>plan.</em></h1></div><button className="desk-primary" disabled><Plus size={18} />Add a task</button></div></PageHero><div className="desk-sheet plan-sheet"><div className="plan-loading" role="status"><LayoutList size={23} /><p>Opening your plan…</p><span /><span /><span /></div></div></>;
   return <PlannerWorkspace base={base} preview={preview} />;
 }
 function PlannerWorkspace({ base, preview }: { base: string; preview: boolean }) {
@@ -66,7 +66,7 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
 
   function group(title: string, items: PlanTask[], extra?: string) { return <section className="plan-group" key={title}><div className="plan-group-heading"><h2>{title}</h2><span>{extra || `${items.length} ${items.length === 1 ? "task" : "tasks"}`}</span></div><ul>{items.map(task => card(task, !!task.dueDate && task.dueDate < today && !task.completed))}</ul></section>; }
   return <>
-    <PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE INTENTION GOES A LONG WAY</p><h1>Make a little <em>plan.</em></h1><p>A place for what matters. Room to breathe between.</p></div><button className="desk-primary" ref={addButton} disabled={blocked} onClick={() => open(null)}><Plus size={18} />Add a task</button></div></PageHero>
+    <PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE INTENTION GOES A LONG WAY</p><h1>Make a little <em>plan.</em></h1></div><button className="desk-primary" ref={addButton} disabled={blocked} onClick={() => open(null)}><Plus size={18} />Add a task</button></div></PageHero>
     <div className="desk-sheet plan-sheet">
       {preview && <p className="plan-notice">Design preview · sample tasks. Sign in to save your own plan.</p>}
       <div className="plan-tabs" role="group" aria-label="Planner view">{views.map(item => <button key={item.id} aria-pressed={view === item.id} onClick={() => { setView(item.id); setAnchor(today); }}>{item.label}</button>)}</div>
@@ -83,7 +83,6 @@ function PlannerWorkspace({ base, preview }: { base: string; preview: boolean })
         {!!undated.length && group("When you have a moment", undated, "No date set")}
         {!!done.length && <details className="plan-completed"><summary><Check size={17} />Completed <span>{done.length}</span></summary><ul>{done.map(task => card(task))}</ul></details>}
         {plans.cursor && <button className="desk-outline-button plan-more" disabled={plans.loading || plans.busy} onClick={() => void plans.more()}>{plans.loading ? "Opening more…" : "Load more tasks"}</button>}
-        <p className="plan-footnote">Dates follow {timezone}. Estimates help you plan; only Focus records study time.</p>
       </>}
     </div>
     <TaskStudyConfirmation title={completing?.title ?? null} active={completing ? linkedStudy(focus.data?.active, completing.id) : null} busy={plans.busy} error={plans.error} onClose={() => setCompleting(null)} onConfirm={options => { if (completing) void complete(completing, options); }} />

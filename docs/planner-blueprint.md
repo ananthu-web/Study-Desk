@@ -75,3 +75,7 @@ Planner card shade — 29 November 2026: applied the shared `0 4px 0 var(--lip)`
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Copy adjustment — 5 December 2026: removed only the Planner subtitle “A place for what matters. Room to breathe between.” from both loading and loaded headers, at the user’s request. Other copy and behaviour stay unchanged.
+
+Copy adjustment — 5 December 2026: removed the bottom “Dates follow [timezone]. Estimates help you plan; only Focus records study time.” paragraph at the user’s request. Saved timezone, task estimates and Focus accounting are unchanged.

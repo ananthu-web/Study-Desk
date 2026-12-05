@@ -35,7 +35,7 @@ export function CalendarSection({ base = "/dashboard", preview = false }: { base
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   // Local date and locale resolve after hydration, so server and phone text cannot disagree.
-  if (!mounted) return <><PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE LOOK AHEAD</p><h1>Good things <em>ahead.</em></h1><p>A home for the dates that matter to you.</p></div><button className="desk-primary" disabled><Plus size={18} />Add an event</button></div></PageHero><div className="desk-sheet plan-sheet"><div className="plan-loading" role="status"><CalendarDays size={23} /><p>Opening your calendar…</p><span /><span /></div></div></>;
+  if (!mounted) return <><PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE LOOK AHEAD</p><h1>Good things <em>ahead.</em></h1></div><button className="desk-primary" disabled><Plus size={18} />Add an event</button></div></PageHero><div className="desk-sheet plan-sheet"><div className="plan-loading" role="status"><CalendarDays size={23} /><p>Opening your calendar…</p><span /><span /></div></div></>;
   return <CalendarWorkspace base={base} preview={preview} />;
 }
 
@@ -66,7 +66,7 @@ function CalendarWorkspace({ base, preview }: { base: string; preview: boolean }
     </li>;
   }
   return <>
-    <PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE LOOK AHEAD</p><h1>Good things <em>ahead.</em></h1><p>A home for the dates that matter to you.</p></div><button className="desk-primary" ref={addButton} disabled={blocked} onClick={() => open(null)}><Plus size={18} />Add an event</button></div></PageHero>
+    <PageHero><div className="desk-heading plan-heading"><div><p className="desk-kicker">A LITTLE LOOK AHEAD</p><h1>Good things <em>ahead.</em></h1></div><button className="desk-primary" ref={addButton} disabled={blocked} onClick={() => open(null)}><Plus size={18} />Add an event</button></div></PageHero>
     <div className="desk-sheet plan-sheet">
       {preview && <p className="plan-notice">Design preview · sample events. Sign in to save your own calendar.</p>}
       {!events.online && <p className="plan-notice" role="status">You’re offline. Saved events stay visible; reconnect to make changes.</p>}

@@ -146,7 +146,6 @@ export function FocusSection({ base = "/dashboard" }: { base?: string }) {
           return <li key={item.id} className={colour ? `subject-colour-${colour}` : undefined}><span className="focus-history-symbol"><StudyBook size={17} aria-hidden="true" /></span><span className="focus-history-copy"><strong>{item.taskTitle || item.name}</strong><small>{item.taskTitle ? `${item.name} · ` : ""}{new Date(item.startedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · {item.status === "running" ? "In progress" : item.status === "paused" ? "Paused" : "Saved"}</small></span><b>{timeLabel(item.seconds)}</b></li>;
         })}</ul>}
       </section>
-      <p className="focus-secondary focus-hint">Your saved timer follows its timestamps when you lock your phone or leave the app. Background alarms aren’t supported; reopen StudyDesk to see the current phase. A new study block always needs your tap.</p>
     </div>
     <TaskStudyConfirmation title={confirmTask?.title ?? null} active={confirmTask ? linkedStudy(data?.active, confirmTask.id) : null} busy={taskFocus.busy} error={taskFocus.error} onClose={() => setConfirmTask(null)} onConfirm={options => { if (confirmTask) void finishTask(confirmTask, options); }} />
     <TaskCompletionToast celebration={celebration.celebration} onDismiss={celebration.dismiss} />

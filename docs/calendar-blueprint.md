@@ -33,3 +33,5 @@ Not yet done: a physical iPhone review.
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Copy adjustment — 5 December 2026: removed only the Calendar subtitle “A home for the dates that matter to you.” from both loading and loaded headers, at the user’s request. Other copy and behaviour stay unchanged.
