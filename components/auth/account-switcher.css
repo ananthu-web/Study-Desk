@@ -1,0 +1,15 @@
+.account-switcher { margin: 0 0 20px; }
+.account-switch-options { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; width: fit-content; max-width: 100%; padding: 5px; border: 1px solid color-mix(in srgb, var(--hero-ink) 22%, transparent); border-radius: 26px; background: color-mix(in srgb, var(--hero-ink) 10%, transparent); }
+.account-switch-options button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 44px; border: 0; border-radius: 999px; padding: 10px 15px; background: transparent; color: var(--hero-ink); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.account-switch-options button span { overflow-wrap: anywhere; min-width: 0; }
+.account-switch-options button svg { flex-shrink: 0; }
+.account-switch-options button[aria-pressed="true"] { background: var(--desk-surface); color: var(--ink); }
+.account-switch-options button:disabled:not([aria-pressed="true"]) { opacity: .55; }
+.account-switch-options button:focus-visible { outline-color: var(--hero-ink); outline-offset: 2px; }
+.account-switch-error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-top: 8px; color: var(--hero-ink); }
+.account-switch-error button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: transparent; border: 0; color: inherit; font-weight: 600; }
+.account-dialog { margin: auto; }
+.account-dialog fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.account-switch-password { position: relative; }
+.account-switch-password input { padding-right: 60px; }
+.account-switch-password button { position: absolute; right: 4px; top: 2px; }

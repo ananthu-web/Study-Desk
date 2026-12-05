@@ -8,6 +8,7 @@ import { FocusProvider } from "@/components/focus/focus-provider";
 import { StudyBook } from "@/components/study-book";
 import "./dashboard-polish.css";
 import { AuthSuccessNotice } from "@/components/auth/auth-success-notice";
+import { AccountScope } from "@/components/auth/account-scope";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const items = [
@@ -98,7 +99,7 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
     const active = pathname === base + path;
     return <Link key={path} href={base + path} className={`desk-nav-link${active ? " is-active" : ""}${mobile && path === "/focus" ? " is-fab" : ""}`} aria-current={active ? "page" : undefined}><Icon size={21} aria-hidden="true" /><span>{label}</span><NavigationPending /></Link>;
   });
-  return <FocusProvider userId={userId} preview={preview}><div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}${typing ? " is-typing" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
+  return <AccountScope userId={userId} preview={preview}><FocusProvider userId={userId} preview={preview}><div className={`desk-app${pathname === base ? " is-home" : ""}${topbarHidden ? " is-topbar-hidden" : ""}${typing ? " is-typing" : ""}`}><AuthSuccessNotice userId={preview ? undefined : userId} />
     <a href="#desk-main" className="skip-link">Skip to your desk</a>
     <aside className="desk-sidebar">
       <Link href={base} className="desk-brand"><StudyBook size={29} /><span>study<span className="brand-light">desk</span><span className="brand-dot">.</span></span></Link>
@@ -111,5 +112,5 @@ export function AppShell({ children, name, userId, base = "/dashboard", preview 
       <main id="desk-main" ref={mainRef} className="desk-main" tabIndex={-1}>{preview && <p className="desk-preview-label">Design preview · fictional student · no account data</p>}{children}<footer className="desk-footer">Your own space. Your own pace.<span>studydesk.</span></footer></main>
     </div>
     <nav className="desk-bottom-nav" aria-label="Mobile navigation">{navigation(true)}</nav>
-  </div></FocusProvider>;
+  </div></FocusProvider></AccountScope>;
 }

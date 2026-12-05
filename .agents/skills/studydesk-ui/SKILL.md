@@ -52,6 +52,8 @@ Use existing CSS variables and subject colour classes; extend them deliberately 
 
 ## Mobile layout and navigation
 
+- Home supports saved-account name capsules above its study card, following [account-switching-blueprint.md](../../../docs/account-switching-blueprint.md). The user requested filled ↔ fresh ordinary accounts without sample/test/demo labels. Add account requires a real sign-in once per device; later switches use signed device cookies. Preserve 44px targets, accessible sign-in, persistent retry errors and strict account-data isolation. Never embed passwords or restore a fake data-mode toggle.
+
 - Design for phones first, including 320px widths, long subject names, keyboard-open forms and iPhone safe areas. Adapt desktop composition rather than stretching phone fields indefinitely.
 - Keep Home, Subjects, Planner and Calendar in independent floating navigation bubbles, with a raised Focus circle. Their parent stays transparent; do not restore a shared rectangular navbar surface. Keep labels, active states, touch targets and bottom content clearance.
 - While a text field, textarea or picker is focused on a phone (the on-screen keyboard is open), the floating navigation slides away so it never covers Save/Cancel; it returns when focus leaves the field. Buttons and checkboxes do not trigger this. Verified in a browser; confirmed by the user's real iPhone screenshot of the problem.

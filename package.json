@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:auth": "node scripts/test-auth.mjs",
+    "test:accounts": "node scripts/test-accounts.mjs",
     "test:subjects": "node scripts/test-subjects.mjs",
     "predev": "node scripts/sync-pdf-worker.mjs",
     "prebuild": "node scripts/sync-pdf-worker.mjs",

@@ -80,8 +80,15 @@ try {
   assert.equal((await guest.request("/api/me", undefined, { Cookie: stolenCookie })).status, 401, "Logout must revoke a copied session");
   assert.equal((await guest.request("/api/me", undefined, { Cookie: "better-auth.session_token=forged" })).status, 401);
   const forgedPage = await guest.request("/dashboard", undefined, { Cookie: "better-auth.session_token=forged" });
-  assert.ok([302, 307].includes(forgedPage.status));
-  assert.equal(new URL(forgedPage.headers.get("location"), base).pathname, "/");
+  if (forgedPage.status === 200) {
+    // Next.js may flush the shell before the async session check redirects.
+    const html = await forgedPage.text();
+    assert.match(html, /<meta[^>]+id="__next-page-redirect"[^>]+content="1;url=\/"/);
+    assert.ok(html.includes("NEXT_REDIRECT;replace;/;307;"), "A streamed response must still redirect signed-out users home");
+  } else {
+    assert.ok([302, 307].includes(forgedPage.status));
+    assert.equal(new URL(forgedPage.headers.get("location"), base).pathname, "/");
+  }
 
   assert.equal((await a.request("/api/auth/sign-in/email", { email: emailA, password: "wrong-password" })).status, 401);
   assert.equal((await a.request("/api/auth/sign-in/email", { email: emailA, password })).status, 200);

@@ -45,3 +45,5 @@ Targeted verification: Chrome and WebKit development previews passed at 320, 390
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Saved accounts — 5 December 2026: the action is labelled Sign out all accounts because it clears saved sign-ins on this device. Other devices remain signed in. See [account switching](account-switching-blueprint.md).

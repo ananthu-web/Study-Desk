@@ -96,3 +96,7 @@ On 29 November 2026 the Your desk / Sample desk selector on Home and the Your su
 
 
 Typography refinement — 3 December 2026: follow [the shared typography hierarchy](typography-blueprint.md) for consistent page/section/card titles, readable supporting text, form labels and mobile wrapping. Preserve this section’s palette, layout, data and interactions.
+
+Copy adjustment — 3 December 2026: removed the real Home subtitle “Make room for what you want to learn today.” under the greeting at the user’s request. Other copy is unchanged; further removals are selected individually by the user.
+
+Saved accounts — 5 December 2026: Home has real account-name capsules and Add account, following [account-switching-blueprint.md](account-switching-blueprint.md). These switch authenticated accounts and clear previous-account UI, including other tabs. They do not restore the removed sample-data mode toggle.

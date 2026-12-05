@@ -5,5 +5,5 @@ import { DashboardHome } from "@/components/dashboard/dashboard-home";
 export const metadata: Metadata = { title: "Your desk" };
 export default async function DashboardPage() {
   const { user } = await requireSession();
-  return <DashboardHome name={user.name} />;
+  return <DashboardHome name={user.name} userId={user.id} />;
 }

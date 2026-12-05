@@ -1,6 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth/minimal";
 import { APIError } from "better-auth/api";
+import { multiSession } from "better-auth/plugins/multi-session";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { getDatabase } from "@/server/db/mongodb";
 import { getAuthConfig } from "./config";
@@ -10,6 +11,7 @@ async function createAuth() {
   const { client, db } = await getDatabase();
   return betterAuth({
     appName: "StudyDesk",
+    plugins: [multiSession({ maximumSessions: 5 })],
     baseURL: config.baseURL,
     secret: config.secret,
     trustedOrigins: config.trustedOrigins,

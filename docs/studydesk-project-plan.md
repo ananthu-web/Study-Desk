@@ -470,3 +470,7 @@ Use the existing green edge to edge on welcome, login and signup, without the ou
 ### Required UI design reference
 
 The maintained UI skill is `.agents/skills/studydesk-ui/SKILL.md`. Root `AGENTS.md` requires reading it at the start of each task or continuation and applying it to all student-facing changes. Keep accepted visual decisions there and detailed behaviour in each section blueprint. The latest user instruction takes precedence over historical design notes.
+
+### Live account switching — 5 December 2026
+
+The user requested a filled ordinary account and a separate fresh ordinary account, with a switch near the top of Home and no sample/test/demo labels. Both have been provisioned through normal signup and retain separate owned data. Saved device sign-ins use Better Auth multi-session; see [account-switching-blueprint.md](account-switching-blueprint.md). The old in-memory sample mode stays development-only.

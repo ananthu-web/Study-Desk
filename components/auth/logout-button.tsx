@@ -23,5 +23,5 @@ export function LogoutButton() {
       setPending(false);
     }
   }
-  return <div><button type="button" className="logout-button" disabled={pending} onClick={logout}>{pending ? <LoaderCircle size={17} className="loading-icon" /> : <LogOut size={17} />}<span>{pending ? "Signing out…" : "Sign out"}</span></button><p role="status" className="field-error">{error}</p></div>;
+  return <div><button type="button" className="logout-button" disabled={pending} onClick={logout}>{pending ? <LoaderCircle size={17} className="loading-icon" /> : <LogOut size={17} />}<span>{pending ? "Signing out…" : "Sign out all accounts"}</span></button><p role="status" className="field-error">{error}</p></div>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AccountSwitcher } from "@/components/auth/account-switcher";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, Atom, Check, Clock3, FlaskConical, LayoutList, Play, Plus, Sigma, Target, Timer, X, CalendarDays } from "lucide-react";
 import { useStoredSubjects } from "@/components/subjects/use-stored-subjects";
@@ -40,7 +41,7 @@ function Folder({ colour, name, meta, tag, href, onClick }: { colour: string; na
   return href ? <Link href={href} className={className}>{inner}</Link> : <button type="button" className={className} onClick={onClick}>{inner}</button>;
 }
 
-export function DashboardHome({ name, base = "/dashboard", initialSample = false }: { name: string; base?: string; initialSample?: boolean }) {
+export function DashboardHome({ name, userId, base = "/dashboard", initialSample = false }: { name: string; userId?: string; base?: string; initialSample?: boolean }) {
   // Sample data only appears in the development design preview; real accounts never see it.
   const sample = initialSample;
   const taskCelebration = useTaskCelebration();
@@ -93,7 +94,8 @@ export function DashboardHome({ name, base = "/dashboard", initialSample = false
     <div className="desk-hero">
       <StudyBook className="desk-hero-mark" size={210} />
       <div className="desk-date-row"><p className="desk-kicker">{date}</p></div>
-      <div className="desk-heading"><div><h1>A little focus, <em>{firstName}.</em></h1><p>{sample ? "Let’s make today count." : "Make room for what you want to learn today."}</p></div><span className="desk-chapter">YOUR DESK / 01</span></div>
+      <div className="desk-heading"><div><h1>A little focus, <em>{firstName}.</em></h1>{sample && <p>Let’s make today count.</p>}</div><span className="desk-chapter">YOUR DESK / 01</span></div>
+      {base === "/dashboard" && userId && <AccountSwitcher userId={userId} name={name} />}
       <section className={`desk-upnext${next ? ` has-subject subject-colour-${sampleLook[next.subject].colour}` : ""}`} aria-label={next ? "Up next" : "Start studying"}>
         {next ? <SubjectArt className="desk-upnext-art" name={next.subject} colour={sampleLook[next.subject].colour} /> : <BooksMug className="desk-upnext-art" />}
         <div className="desk-upnext-copy">
